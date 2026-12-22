@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jogos</title>
+<meta name="description" content="Jogos para jogar com os amigos no celular. Party games to play with friends on your phones.">
+<meta name="theme-color" content="#1a1a1a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231a1a1a'/%3E%3Ccircle cx='10' cy='16' r='7' fill='%23fff'/%3E%3Ccircle cx='23' cy='16' r='7' fill='%23fff'/%3E%3Ccircle cx='12.500' cy='16' r='3.400'/%3E%3Ccircle cx='25.500' cy='16' r='3.400'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/darker-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+// Same saved choice as the games, so the language follows you in and out of them.
+(function(){var l;try{l=localStorage.getItem('rb.lang')}catch(e){}
+if(l!=='pt'&&l!=='en')l=(navigator.language||'').toLowerCase().indexOf('pt')===0?'pt':'en';
+document.documentElement.lang=l==='pt'?'pt-BR':'en'})()
+</script>
+<style>
+@font-face{font-family:"Darker Grotesque";src:url(assets/darker-grotesque.woff2) format("woff2");font-weight:300 900;font-display:block;ascent-override:84%;descent-override:26%;line-gap-override:0%}
+:root{color-scheme:light;--ink:#1a1a1a;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;background:var(--ink);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;color:#fff;font:700 24px/1.04 "Darker Grotesque","Arial Narrow",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,p{margin:0}a{color:inherit}
+html:lang(pt) .en,html:lang(en) .pt{display:none!important}
+header{flex:none;display:flex;align-items:center;justify-content:space-between;padding:calc(6px + var(--st)) 10px 8px 20px}
+h1{font-size:34px;font-weight:900;letter-spacing:-.04em;line-height:1}
+#lang{border:0;background:none;color:inherit;font:inherit;font-size:21px;font-weight:800;height:44px;padding:0 10px;cursor:pointer}
+main{flex:1;display:flex;flex-direction:column}
+
+.g{position:relative;flex:1 0 auto;min-height:330px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:16px 20px 18px;background:var(--c);color:var(--f);overflow:hidden}
+.g:last-child{padding-bottom:calc(18px + var(--sb))}
+.g svg{display:block;width:100%;height:auto;max-height:190px;flex:0 1 auto;overflow:visible}
+.g h2{font-size:min(96px,23vw);font-weight:900;letter-spacing:-.055em;line-height:.8;margin-left:-.03em}
+.g p{margin-top:14px;max-width:19em;text-wrap:balance}
+.go{text-decoration:none}
+.go::after{content:"";position:absolute;inset:0}            /* the whole field is the button */
+.go:focus-visible{outline:0}.go:focus-visible::after{outline:5px solid var(--f);outline-offset:-9px}
+.tv{position:relative;z-index:1;display:inline-flex;align-items:center;height:44px;margin:4px 0 -8px;font-size:22px;font-weight:900;text-decoration-thickness:3px;text-underline-offset:4px}
+.tv:focus-visible,#lang:focus-visible{outline:4px solid currentColor}
+@media (hover:hover){.g:has(.go):hover svg{transform:translateY(-6px)}.g svg{transition:transform .25s cubic-bezier(.2,.8,.2,1)}}
+.g:has(.go:active){filter:brightness(.92)}
+
+/* a pencil that never stops doodling */
+.ink{stroke-dasharray:1;stroke-dashoffset:0;animation:ink 5s linear infinite}
+@keyframes ink{0%{stroke-dashoffset:1}62%,90%{stroke-dashoffset:0;opacity:1}96%,100%{stroke-dashoffset:0;opacity:0}}
+.pen{offset-path:path("M22 128C40 40 84 40 74 108S62 168 100 92 160 36 148 104 164 160 196 92 250 44 240 108 262 150 292 112");offset-rotate:0deg;offset-distance:100%;animation:pen 5s linear infinite}
+@keyframes pen{0%{offset-distance:0%}62%,100%{offset-distance:100%}}
+.lid{animation:lid 4s infinite;transform-box:fill-box;transform-origin:50% 0}
+@keyframes lid{0%,93%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+
+/* somebody in this room is faking it */
+.look{animation:look 5s cubic-bezier(.7,0,.2,1) infinite}
+@keyframes look{0%,28%{transform:translateX(-13px)}36%,64%{transform:translateX(13px)}72%,86%{transform:translate(0,6px)}94%,100%{transform:translateX(-13px)}}
+.brow{animation:brow 5s cubic-bezier(.7,0,.2,1) infinite}
+@keyframes brow{0%,64%{transform:none}72%,86%{transform:translateY(-9px)}94%,100%{transform:none}}
+
+@media (min-width:820px){
+ main{flex-direction:row}.g{flex:1 1 0;padding:36px 36px 34px}.g svg{max-height:46vh;margin:auto 0}
+ .g h2{font-size:min(150px,11vw)}.g p{font-size:min(34px,2.6vw);margin-top:20px}.tv{font-size:26px;margin-top:10px}
+ header{padding-left:36px;padding-right:26px}
+}
+@media (prefers-reduced-motion:reduce){.g svg *{animation:none!important}.g svg{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <h1><span class="pt">jogos</span><span class="en">games</span></h1>
+ <button id="lang" type="button"><span class="pt" lang="en">English</span><span class="en" lang="pt-BR">Português</span></button>
+</header>
+<main>
+ <article class="g" style="--c:#2545c4;--f:#fff">
+  <svg viewBox="0 0 380 212" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+   <g transform="translate(0 44)"><path class="ink" pathLength="1" d="M22 128C40 40 84 40 74 108S62 168 100 92 160 36 148 104 164 160 196 92 250 44 240 108 262 150 292 112" stroke="#fff" stroke-width="15"/>
+   <g class="pen"><g transform="rotate(32) scale(.8)">
+    <path d="M0 0L-21 -38H21Z" fill="#f4c9a0"/><path d="M0 0L-7.500 -13.500H7.500Z" fill="#1a1a1a"/>
+    <path d="M-21 -38H21V-124H-21Z" fill="#f2c230"/><path d="M7 -38H21V-124H7Z" fill="#dba51c"/>
+    <path d="M-21 -124H21V-134H-21Z" fill="#d9dce3"/><path d="M-21 -134H21V-143Q21 -154 10 -154H-10Q-21 -154 -21 -143Z" fill="#f4a9c4"/>
+    <circle cx="-10" cy="-86" r="12" fill="#fff"/><circle cx="14" cy="-86" r="12" fill="#fff"/>
+    <circle cx="-9" cy="-81" r="5.500" fill="#1a1a1a"/><circle cx="13" cy="-81" r="5.500" fill="#1a1a1a"/>
+    <g class="lid" fill="#dba51c"><path d="M-23 -99H27V-73H-23Z"/></g>
+    <path d="M-5 -62Q2 -54 9 -62" stroke="#1a1a1a" stroke-width="4"/>
+   </g></g></g>
+  </svg>
+  <div>
+   <h2><a class="go" href="rabisco/">rabisco</a></h2>
+   <p><span class="pt">Um desenha, o resto corre para adivinhar.</span><span class="en">One person draws, everyone else races to guess.</span></p>
+   <a class="tv" href="rabisco/tv/"><span class="pt">Abrir na TV</span><span class="en">Open on the TV</span></a>
+  </div>
+ </article>
+
+ <article class="g" style="--c:#f2c230;--f:#1a1a1a">
+  <svg viewBox="0 0 380 190" aria-hidden="true">
+   <circle cx="118" cy="120" r="54" fill="#fff"/><circle cx="262" cy="120" r="54" fill="#fff"/>
+   <g class="look" fill="#1a1a1a"><circle cx="118" cy="122" r="26"/><circle cx="262" cy="122" r="26"/></g>
+   <path d="M56 116A62 62 0 0 1 180 116L180 96Q118 74 56 96ZM200 116A62 62 0 0 1 324 116L324 96Q262 74 200 96Z" fill="#f2c230"/>
+   <g class="brow" fill="none" stroke="#1a1a1a" stroke-width="17" stroke-linecap="round"><path d="M72 40L158 58"/><path d="M308 40L222 58"/></g>
+  </svg>
+  <div>
+   <h2><span class="pt">em breve</span><span class="en">soon</span></h2>
+   <p><span class="pt">Todos sabem a palavra e desenham juntos. Menos um, que finge.</span><span class="en">Everyone knows the word and draws together. Except one, who is faking it.</span></p>
+  </div>
+ </article>
+</main>
+<script>
+(function(){var h=document.documentElement,t=function(){document.title=h.lang==='en'?'Games':'Jogos'};t();
+document.getElementById('lang').onclick=function(){h.lang=h.lang==='en'?'pt-BR':'en';try{localStorage.setItem('rb.lang',h.lang==='en'?'en':'pt')}catch(e){}t()}})()
+</script>
+</body>
+</html>
