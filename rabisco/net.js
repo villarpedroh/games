@@ -13,7 +13,7 @@
   {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:global.stun.twilio.com:3478']},
   {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}
  ];
- const PREFIX='rabisco-vz-';
+ const PREFIX=window.RB_PREFIX||'rabisco-vz-';       // each game on the site has its own rooms
  const OPTS={debug:0,config:{iceServers:ICE,sdpSemantics:'unified-plan'},...(window.RB_PEER||{})};
  const BEAT=1500,QUIET=6000,ROW=6;
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));

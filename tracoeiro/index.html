@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Traçoeiro</title>
+<meta name="description" content="Traçoeiro: todo mundo desenha junto e um está fingindo. A drawing game where one of you is faking it.">
+<meta name="theme-color" id="tc" content="#cc3321">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23cc3321'/%3E%3Cpath d='M5 3l6 6M27 3l-6 6' stroke='%231a1a1a' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='18' r='7' fill='%23fff'/%3E%3Ccircle cx='23' cy='18' r='7' fill='%23fff'/%3E%3Ccircle cx='12.500' cy='19' r='3.400'/%3E%3Ccircle cx='25.500' cy='19' r='3.400'/%3E%3C/svg%3E">
+<link rel="preload" href="../rabisco/vendor/darker-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* One idea runs the whole interface: every phone in the room wears the colour
+   of whoever is drawing. --c is that colour, --f the text on it, --d and --e
+   two deeper steps of it. */
+@font-face{font-family:"Darker Grotesque";src:url(../rabisco/vendor/darker-grotesque.woff2) format("woff2");font-weight:300 900;font-display:block;ascent-override:84%;descent-override:26%;line-gap-override:0%}
+:root{color-scheme:light;--c:#2545c4;--f:#fff;--d:#1a3189;--e:#132362;--ink:#1a1a1a;--vh:100dvh;--vt:0px;
+--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;background:var(--c);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100%;background:var(--c);color:var(--f);font:700 22px/1.1 "Darker Grotesque","Arial Narrow",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;transition:background-color .35s}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:active{filter:brightness(.88)}
+button:disabled{cursor:default;filter:none}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+:focus-visible{outline:4px solid var(--f);outline-offset:-4px}
+.blk{background:var(--ink);color:#fff}.wht{background:#fff;color:var(--ink)}
+.blk:focus-visible{outline-color:#fff}.wht:focus-visible{outline-color:var(--ink)}
+.big{font-weight:900;letter-spacing:-.05em;line-height:.86;white-space:nowrap}
+.w9{font-weight:900}
+main>section{max-width:620px;margin:0 auto}
+.cta{font-size:min(28px,6.9vw);font-weight:800;letter-spacing:-.01em;min-height:76px;padding:14px 14px calc(14px + var(--sb))}
+
+/* home */
+#home{min-height:100dvh;display:flex;flex-direction:column;padding-top:var(--st)}
+.hb{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:26px;padding:14px 20px 26px}
+.top{display:flex;justify-content:flex-end;gap:6px;margin-right:-10px}
+.top button{height:44px;padding:0 10px;font-size:21px;font-weight:800}
+#hall{margin:0 auto 0 -1px;height:44px;display:flex;align-items:center;font-size:21px;font-weight:800;color:inherit;text-decoration:none}
+.top svg{width:26px;height:26px;display:block}
+#logo{font-size:120px;letter-spacing:-.055em;margin:6px 0 0 -4px}
+.hb label,.lab{display:block;font-size:22px;margin-bottom:2px}
+#name{display:block;width:100%;border:0;border-radius:0;padding:0;background:none;font-size:76px;height:80px;line-height:1;font-weight:900;letter-spacing:-.05em;outline:0;caret-color:var(--f)}
+.nm{border-bottom:5px solid var(--f)}
+#name::placeholder{color:inherit;opacity:.38}
+#cols{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
+#cols button{aspect-ratio:1.18;border-radius:0;position:relative}
+#cols button[aria-pressed=true]{box-shadow:inset 0 0 0 5px var(--f)}
+.two{display:flex}.two>*{flex:1}
+
+/* join: typed code, connecting, trouble */
+#join{min-height:var(--vh);display:flex;flex-direction:column;padding:calc(10px + var(--st)) 20px calc(20px + var(--sb));gap:20px}
+#join .mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;padding-bottom:8vh}
+#jh{font-size:64px;white-space:normal;line-height:.84;text-wrap:balance}
+#jp{font-size:25px;line-height:1.08;max-width:18em}
+.back{align-self:flex-start;height:48px;font-size:24px;font-weight:900}
+#jbtns{display:flex;gap:0;margin:0 -20px calc(-20px - var(--sb))}#jbtns>*{flex:1}
+
+/* letter slots, shared by the room code and the guess */
+.slots{display:flex;flex-direction:column;gap:6px;position:relative}
+.sl{display:flex;justify-content:center;gap:7px}
+.s{flex:1 1 0;max-width:64px;height:var(--sh,78px);display:flex;align-items:center;justify-content:center;border-bottom:5px solid color-mix(in srgb,var(--f) 42%,transparent);font-weight:900;font-size:var(--sf,78px);line-height:.7;padding-bottom:6px;overflow:hidden}
+.s.on{border-color:var(--f)}.s.h{opacity:.62;border-color:var(--f)}
+.s.now{border-color:var(--f);animation:now 1s steps(2,jump-none) infinite}
+@keyframes now{50%,100%{border-color:color-mix(in srgb,var(--f) 42%,transparent)}}
+.s.gap{flex:0 0 12px;border:0}.s.dash{flex:0 0 14px;border:0}
+.type{position:relative}
+.type input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;font-size:40px;cursor:text}
+.type:focus-within{outline:0}
+
+/* lobby */
+#room{min-height:100dvh;display:flex;flex-direction:column;background:#fff;color:var(--ink)}
+.qr{display:flex;gap:18px;padding:calc(18px + var(--st)) 18px 16px}
+#qr{flex:none;width:min(46vw,190px);aspect-ratio:1}#qr svg{display:block;width:100%;height:100%}
+.qt{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.qt h1{font-size:31px;line-height:.88;font-weight:900;letter-spacing:-.03em;text-wrap:balance}
+#bigcode{display:block;font-size:56px;line-height:.86;font-weight:900;letter-spacing:-.01em}
+#inv{font-size:22px;font-weight:900;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px;height:40px;text-align:left;align-self:flex-start}
+#plist{flex:1;display:flex;flex-direction:column;list-style:none;margin:0;padding:0;background:#eceef3}
+#plist li{flex:1 1 0;min-height:48px;max-height:104px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;animation:slide .28s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes slide{from{transform:translateX(-100%)}}
+#plist .n{font-size:clamp(38px,var(--ps,60px),62px);font-weight:900;letter-spacing:-.05em;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:.05em}
+#plist li>:last-child{flex:none;font-size:21px;font-weight:700}
+#plist button{height:48px;font-weight:900!important;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+#plist li.off{opacity:.5}
+.line{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:46px;padding:2px 18px;font-size:21px;text-align:left;line-height:1.02}
+.line u{flex:none;font-weight:900;text-decoration-thickness:3px;text-underline-offset:4px}
+#room .two{position:sticky;bottom:0}#start{width:100%;font-size:32px;font-weight:900;letter-spacing:-.02em;min-height:84px}
+#start:disabled{background:#d9dce3;color:#4a4f5a}
+
+/* game */
+#game{position:fixed;left:0;right:0;top:var(--vt);height:var(--vh);display:flex;flex-direction:column;overflow:hidden;background:var(--c)}
+.gh{flex:none;position:relative;display:flex;align-items:center;gap:10px;height:calc(var(--hh,54px) + var(--st));padding:var(--st) 4px 0 16px;background:var(--d);overflow:hidden}
+#drain{position:absolute;inset:0;background:var(--c);transform-origin:0 0;transition:transform .26s linear}
+.gh>:not(#drain){position:relative}
+#gw{flex:1;font-size:30px;font-weight:900;letter-spacing:-.03em;white-space:nowrap;line-height:1.1}
+#secs{font-size:36px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.low #secs{animation:beat 1s infinite}@keyframes beat{0%{transform:scale(1.35)}40%,100%{transform:none}}
+#secs,#gm{flex:none}#gm{width:44px;height:44px;display:grid;place-items:center}#gm svg{width:24px;height:24px}
+#paper{flex:1;position:relative;background:#fff;color:var(--ink);display:grid;place-items:center;overflow:hidden;container-type:size}
+#sq{width:min(100cqw,100cqh);height:min(100cqw,100cqh);position:relative}
+canvas{display:block;width:100%;height:100%}
+#cv{touch-action:none}
+
+.line.on{background:var(--ink);color:#fff}.tvs{font-size:29px;line-height:1.08}.tvs b{font-weight:900}
+
+.full{position:absolute;inset:calc(var(--hh,54px) + var(--st)) 0 0;background:var(--c);display:flex;flex-direction:column}
+.rows{list-style:none;margin:0;padding:0;flex:none}
+.rows li{display:flex;align-items:center;height:var(--rh,46px);padding:0 18px;font-size:calc(var(--rh,46px)*.8);font-weight:900;letter-spacing:-.04em;line-height:1}
+.rows .n{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rows .p{font-size:calc(var(--rh,46px)*.52);font-weight:700;letter-spacing:0}
+.rows .t{width:2.4em;text-align:right;font-variant-numeric:tabular-nums}
+
+/* end and gallery */
+#end{min-height:100dvh;display:flex;flex-direction:column;padding-top:calc(6px + var(--st))}
+#ewho{font-size:130px;padding:0 14px;line-height:.92;letter-spacing:-.06em}
+#esub{padding:0 18px 14px;font-size:26px}
+#gal{display:grid;grid-template-columns:repeat(2,1fr);flex:1;align-content:start;background:#fff}
+#gal button{display:flex;flex-direction:column;background:#fff;filter:none}
+#gal canvas{aspect-ratio:1;height:auto}
+.cap{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:42px;padding:0 12px 3px;font-size:23px;letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.cap b{font-weight:900;overflow:hidden;text-overflow:ellipsis}
+.bot{position:sticky;bottom:0;display:flex;z-index:2}.bot>*{flex:1}
+#endnote{display:grid;place-items:center;text-align:center;line-height:1;font-size:22px;font-weight:700}
+#view{position:fixed;inset:0;z-index:20;background:var(--vc);color:var(--vf);display:flex;flex-direction:column;padding-top:var(--st)}
+#view .back{padding:0 18px;margin-top:6px}
+#vword{font-size:120px;padding:4px 16px 12px;letter-spacing:-.055em}
+#vp{flex:1;background:#fff;display:grid;place-items:center;container-type:size;min-height:0}
+#vp>*{width:min(100cqw,100cqh);height:min(100cqw,100cqh)}
+#vby{padding:10px 18px 14px;font-size:26px}
+#vby.hold{font-weight:900}
+
+/* sheet: settings, menu */
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:620px;max-height:92dvh;background:#fff;color:var(--ink);font:inherit;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(10,12,20,.55)}
+dialog[open]{animation:up .24s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40%)}}
+dialog :focus-visible{outline-color:var(--ink)}dialog:focus{outline:0}
+.sh{padding:16px 18px 20px;display:grid;gap:16px}
+.sh h2{font-size:44px;font-weight:900;letter-spacing:-.045em;line-height:.9}
+.seg{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.seg button{flex:1 1 auto;min-height:48px;padding:0 12px 3px;background:#e7e9ef;font-size:23px;font-weight:800}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.sh ol{margin:0;padding:0 0 0 1.1em;display:grid;gap:8px;font-size:23px;line-height:1.08}
+.menu button{display:flex;justify-content:space-between;width:100%;min-height:56px;align-items:center;font-size:27px;font-weight:800;border-top:3px solid var(--ink)}
+
+/* TV: sized in --px, one hundredth of a 16:9 screen */
+#tv{position:fixed;inset:0;max-width:none;background:var(--c);color:var(--f);font-size:calc(var(--px)*2.3);cursor:none;--px:1vw}
+#tv>div{position:absolute;inset:0;display:flex}
+.tb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tb li{flex:1 1 0;max-height:calc(var(--px)*11);display:flex;align-items:center;gap:calc(var(--px)*1.6);padding:0 calc(var(--px)*2.4);font-weight:900;letter-spacing:-.045em;line-height:1;font-size:min(calc(var(--px)*6.4),calc(var(--px)*38/var(--n,1)))}
+.tb li.off{opacity:.45}.tb .n{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb .p{font-size:.55em;font-weight:700;letter-spacing:0}.tb .t{font-variant-numeric:tabular-nums}
+.tq{flex:none;width:calc(var(--px)*46);background:#fff;color:var(--ink);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:calc(var(--px)*2.6) calc(var(--px)*3.4)}
+#tvscan{font-size:calc(var(--px)*4.1);line-height:.9;font-weight:900;letter-spacing:-.035em;text-wrap:balance}
+#tvqr{width:calc(var(--px)*32);aspect-ratio:1}#tvqr svg{display:block;width:100%}
+.tq p{font-size:calc(var(--px)*2.3);white-space:nowrap}#tvbig{font-size:calc(var(--px)*6.4);font-weight:900;line-height:.8;margin-left:.1em}
+.tp{flex:1;display:flex;flex-direction:column;position:relative}.tp .tb{flex:1}
+#tvnone{position:absolute;left:calc(var(--px)*3);right:calc(var(--px)*3);top:calc(var(--px)*3);font-size:calc(var(--px)*8);white-space:normal;text-wrap:balance}
+#tvfoot,#tvhave,#tvsnd{padding:calc(var(--px)*1.2) calc(var(--px)*2.4)}#tvfoot:empty{display:none}#tvfoot{background:var(--ink);color:#fff;font-size:calc(var(--px)*3.2);font-weight:900;letter-spacing:-.02em;padding-block:calc(var(--px)*2)}
+#tvhave{display:flex;align-items:center;gap:calc(var(--px)*1.4)}#tvcode{width:5.2em;border:0;border-bottom:calc(var(--px)*.35) solid var(--f);border-radius:0;background:none;font-size:calc(var(--px)*3.6);font-weight:900;text-transform:uppercase;outline:0;padding:0}#tvcode:focus{background:var(--d)}
+.tc{flex:none;width:min(calc(var(--px)*56.25),100vh);align-self:stretch;background:#fff;display:grid;place-items:center}.tc canvas{width:100%;height:auto;aspect-ratio:1}
+.tr{flex:1;position:relative;background:var(--d);overflow:hidden}#tvdrain{position:absolute;inset:0;background:var(--c);transform-origin:0 100%;transition:transform .26s linear}
+.low .tvsec{animation:beat 1s infinite}
+
+.toast{position:fixed;left:0;right:0;top:0;z-index:40;background:var(--ink);color:#fff;padding:calc(12px + var(--st)) 18px 15px;font-size:24px;font-weight:800;text-align:center;line-height:1.05;animation:down .2s}@keyframes down{from{transform:translateY(-100%)}}
+#tag{font-size:30px;line-height:1.02;max-width:13em;margin-top:12px;text-wrap:balance}
+
+/* one shared drawing */
+#note{flex:none;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 16px 8px;font-size:23px;line-height:1.02;font-weight:800}
+#ord{flex:none;display:flex;align-items:flex-end;height:58px;background:var(--e)}
+#ord span{flex:1;height:38px;display:flex;align-items:center;justify-content:safe center;overflow:hidden;white-space:nowrap;font-size:20px;font-weight:900;letter-spacing:-.03em;padding:0 4px 3px;transition:height .2s}
+#ord .now{height:58px;font-size:24px}#ord .off{opacity:.35}
+#peek,#cover{-webkit-touch-callout:none;touch-action:none}
+#peek{flex:none;min-height:68px}
+#cv{cursor:crosshair}
+#game.mine #paper::after{content:"";position:absolute;inset:0;border:7px solid var(--c);border-top:0;pointer-events:none}
+
+/* the secret: from across the table both kinds of card look the same */
+#card{z-index:3}
+#cover{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:0 20px;text-align:left;background:var(--ink);color:#fff}
+#cover b{font-size:110px;white-space:normal}#cover span{font-size:26px;line-height:1.06;max-width:15em;text-wrap:balance}
+#ready:disabled{background:#d9dce3;color:#4a4f5a}
+#secret{position:absolute;inset:calc(54px + var(--st)) 0 0;z-index:9;background:var(--ink);color:#fff;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:0 20px 16vh;pointer-events:none}
+#secret p{font-size:27px;text-wrap:balance}#secret b{font-size:120px}
+
+/* the vote */
+#sus{flex:none;display:grid;grid-template-columns:1fr 1fr}
+#sus button{height:var(--bh,64px);padding:0 14px 3px;text-align:left;font-size:32px;font-weight:900;letter-spacing:-.04em;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;filter:none}
+#sus button[aria-pressed=true]{background:var(--ink)!important;color:#fff!important}
+#sus button:only-child,#sus button:last-child:nth-child(odd){grid-column:1/-1}
+
+#last{z-index:4;justify-content:center;gap:12px;padding:0 0 10vh}
+#lh{font-size:120px;padding:0 18px}#lp{padding:0 18px;font-size:29px;line-height:1.04;max-width:16em}
+#lf{margin-top:18px;display:flex;flex-direction:column;gap:18px}
+#guess{margin:0 18px;border:0;border-bottom:5px solid var(--f);border-radius:0;background:none;font-size:60px;font-weight:900;letter-spacing:-.045em;outline:0;padding:0;height:70px}
+#guess::placeholder{color:inherit;opacity:.4}
+#rword{flex:none;font-size:120px;padding:6px 16px 8px;letter-spacing:-.06em;line-height:.92}
+#nextb{flex:none;min-height:68px}
+
+/* TV */
+#tvx{position:absolute;inset:0;display:flex;flex-direction:column}
+#tvt{font-size:calc(var(--px)*12);padding:calc(var(--px)*2.2) calc(var(--px)*2.4) 0;line-height:.95}
+.tvm{display:flex;justify-content:space-between;align-items:flex-end;gap:calc(var(--px)*2);padding:calc(var(--px)*1) calc(var(--px)*2.4) calc(var(--px)*2.4)}
+#tvs{flex:1;font-size:calc(var(--px)*3.2);line-height:1}#tvurl{display:block;margin-bottom:calc(var(--px)*.8)}.tvm .tvsec{flex:none;font-size:calc(var(--px)*7);line-height:.8;font-weight:900;font-variant-numeric:tabular-nums}
+#tvb{flex:1;justify-content:flex-end}#tvb li{max-height:calc(var(--px)*8);font-size:min(calc(var(--px)*5.2),calc(var(--px)*27/var(--n,1)));transition:opacity .2s}#tvb li.off{opacity:.38}
+.solo .tc{display:none}.solo #tvt{padding-top:calc(var(--px)*3)}.solo #tvs{font-size:calc(var(--px)*4.6)}.solo #tvb li{max-height:calc(var(--px)*6.4);font-size:min(calc(var(--px)*4.6),calc(var(--px)*22/var(--n,1)))}
+
+@media(min-width:621px){#game{max-width:620px;left:50%;transform:translateX(-50%)}#view>*{width:100%;max-width:620px;margin-left:auto;margin-right:auto}}
+@media(max-height:600px){#logo{margin-top:-30px}.hb{gap:16px}#name{font-size:60px;height:62px}#tag{font-size:23px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body data-s="home">
+<main>
+ <section id="home">
+  <div class="hb">
+   <div>
+    <div class="top"><a id="hall" href="../"></a><button id="hsnd" type="button"></button><button id="hlang" type="button"></button></div>
+    <h1 id="logo" class="big">traçoeiro</h1>
+    <p id="tag" data-t="tag"></p>
+   </div>
+   <div class="nm"><label for="name" data-t="yourname"></label><input id="name" type="text" maxlength="12" autocomplete="nickname" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" data-ph="nameph"></div>
+   <div><p class="lab" data-t="yourcol"></p><div id="cols"></div></div>
+  </div>
+  <div class="two" id="hb2"><button id="create" class="cta wht" type="button" data-t="create"></button><button id="tojoin" class="cta blk" type="button" data-t="tojoin"></button></div>
+  <button id="joinlink" class="cta blk" type="button" hidden></button>
+ </section>
+
+ <section id="join" hidden>
+  <button class="back" id="jback" type="button" data-t="back"></button>
+  <div class="mid">
+   <h1 id="jh" class="big"></h1>
+   <div class="type" id="jtype"><div class="slots" id="cslots"></div><input id="code" type="text" maxlength="4" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></div>
+   <p id="jp" role="status"></p>
+  </div>
+  <div id="jbtns"><button id="jretry" class="cta wht" type="button" data-t="retry"></button></div>
+ </section>
+
+ <section id="room" hidden>
+  <div class="qr"><div id="qr"></div><div class="qt"><h1 data-t="scan"></h1><div><span data-t="ortype"></span><span id="bigcode"></span></div><button id="inv" type="button" data-t="invite"></button></div></div>
+  <ul id="plist"></ul>
+  <button id="tvline" class="line" type="button"><span id="tvtxt"></span><u id="tvhow" data-t="how2"></u></button>
+  <button id="setline" class="line" type="button"><span id="settxt"></span><u id="setch" data-t="change"></u></button>
+  <div class="two"><button id="start" class="blk" type="button"></button></div>
+ </section>
+
+ <section id="game" hidden>
+  <header class="gh" id="gh"><i id="drain"></i><div id="gw"></div><b id="secs"></b><button id="gm" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="3.4"/></svg></button></header>
+  <h2 id="rword" class="big" hidden></h2>
+  <div id="paper"><div id="sq"><canvas id="cv"></canvas></div></div>
+  <p id="note" role="status"></p>
+  <div id="ord"></div>
+  <div id="sus" hidden></div>
+  <ol class="rows" id="rrows" hidden></ol>
+  <button id="peek" class="cta blk" type="button"></button>
+  <button id="nextb" class="cta blk" type="button" hidden></button>
+  <div class="full" id="card" hidden><button id="cover" type="button"><b class="big"></b><span></span></button><button id="ready" class="cta wht" type="button"></button></div>
+  <div class="full" id="last" hidden><h2 class="big" id="lh"></h2><p id="lp"></p><form id="lf"><input id="guess" type="text" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button class="cta wht" type="submit" data-t="send"></button></form></div>
+  <div id="secret" hidden><p></p><b class="big"></b></div>
+ </section>
+
+ <section id="end" hidden>
+  <h1 id="ewho" class="big"></h1><p id="esub"></p>
+  <ol class="rows" id="erows"></ol>
+  <div id="gal"></div>
+  <div class="bot"><button id="again" class="cta blk" type="button" data-t="again"></button><p id="endnote" class="cta blk" hidden></p></div>
+ </section>
+
+ <!-- the room's TV: games.pvillar.com/tracoeiro/tv -->
+ <section id="tv" hidden>
+  <div data-l="lobby" class="tl">
+   <div class="tq"><h1 id="tvscan"></h1><div id="tvqr"></div><p><span id="tvurl"></span> <span id="tvor"></span> <b id="tvbig"></b></p></div>
+   <div class="tp"><ul id="tvpl" class="tb"></ul><p id="tvnone" class="big"></p><p id="tvfoot"></p>
+    <label id="tvhave"><span id="tvhl"></span><input id="tvcode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><p id="tvsnd"></p></div>
+  </div>
+  <div data-l="play" hidden>
+   <div class="tc"><canvas id="tvcv"></canvas></div>
+   <div class="tr"><i id="tvdrain"></i><div id="tvx"><h2 id="tvt" class="big"></h2><div class="tvm"><p id="tvs"></p><b class="tvsec"></b></div><ul id="tvb" class="tb"></ul></div></div>
+  </div>
+ </section>
+</main>
+<div id="view" hidden role="dialog" aria-modal="true"><button class="back" id="vback" type="button" data-t="back"></button><h2 id="vword" class="big"></h2><div id="vp"></div><p id="vby"></p><div class="two"><button id="vsave" class="cta wht" type="button" data-t="save"></button><button id="vnext" class="cta blk" type="button" data-t="nextd"></button></div></div>
+<dialog id="dset" tabindex="-1"></dialog>
+<dialog id="dmenu" tabindex="-1"></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="toast" id="net" role="status" hidden></div>
+<script>window.RB_PREFIX='tracoeiro-'</script>
+<script src="../rabisco/vendor/peerjs.min.js?v=20261221d"></script>
+<script src="../rabisco/vendor/qrcode.min.js?v=20261221d"></script>
+<script src="../rabisco/words.js?v=20261221d"></script>
+<script src="../rabisco/net.js?v=20261221d"></script>
+<script src="app.js?v=20261221d"></script>
+</body>
+</html>

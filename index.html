@@ -30,7 +30,7 @@ main{flex:1;display:flex;flex-direction:column}
 .g{position:relative;flex:1 0 auto;min-height:330px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:16px 20px 18px;background:var(--c);color:var(--f);overflow:hidden}
 .g:last-child{padding-bottom:calc(18px + var(--sb))}
 .g svg{display:block;width:100%;height:auto;max-height:190px;flex:0 1 auto;overflow:visible}
-.g h2{font-size:min(96px,23vw);font-weight:900;letter-spacing:-.055em;line-height:.8;margin-left:-.03em}
+.g h2{font-size:min(96px,21.5vw);font-weight:900;letter-spacing:-.055em;line-height:.8;margin-left:-.03em}
 .g p{margin-top:14px;max-width:19em;text-wrap:balance}
 .go{text-decoration:none}
 .go::after{content:"";position:absolute;inset:0}            /* the whole field is the button */
@@ -51,8 +51,8 @@ main{flex:1;display:flex;flex-direction:column}
 /* somebody in this room is faking it */
 .look{animation:look 5s cubic-bezier(.7,0,.2,1) infinite}
 @keyframes look{0%,28%{transform:translateX(-13px)}36%,64%{transform:translateX(13px)}72%,86%{transform:translate(0,6px)}94%,100%{transform:translateX(-13px)}}
-.brow{animation:brow 5s cubic-bezier(.7,0,.2,1) infinite}
-@keyframes brow{0%,64%{transform:none}72%,86%{transform:translateY(-9px)}94%,100%{transform:none}}
+.tip{animation:tip 2.2s ease-in-out infinite alternate;transform-origin:336px 146px}
+@keyframes tip{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
 
 @media (min-width:820px){
  main{flex-direction:row}.g{flex:1 1 0;padding:36px 36px 34px}.g svg{max-height:46vh;margin:auto 0}
@@ -88,16 +88,19 @@ main{flex:1;display:flex;flex-direction:column}
   </div>
  </article>
 
- <article class="g" style="--c:#f2c230;--f:#1a1a1a">
-  <svg viewBox="0 0 380 190" aria-hidden="true">
-   <circle cx="118" cy="120" r="54" fill="#fff"/><circle cx="262" cy="120" r="54" fill="#fff"/>
-   <g class="look" fill="#1a1a1a"><circle cx="118" cy="122" r="26"/><circle cx="262" cy="122" r="26"/></g>
-   <path d="M56 116A62 62 0 0 1 180 116L180 96Q118 74 56 96ZM200 116A62 62 0 0 1 324 116L324 96Q262 74 200 96Z" fill="#f2c230"/>
-   <g class="brow" fill="none" stroke="#1a1a1a" stroke-width="17" stroke-linecap="round"><path d="M72 40L158 58"/><path d="M308 40L222 58"/></g>
+ <article class="g" style="--c:#cc3321;--f:#fff">
+  <svg viewBox="0 0 380 212" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M62 34C58 62 74 76 96 76M278 34C282 62 266 76 244 76" stroke="#1a1a1a" stroke-width="17"/>
+   <path d="M84 176C112 204 150 204 178 184S232 160 262 184 326 202 336 142" stroke="#fff" stroke-width="15"/>
+   <g class="tip"><path d="M336 104L314 146Q336 134 358 146Z" fill="#fff" stroke="#fff" stroke-width="9"/></g>
+   <circle cx="116" cy="112" r="46" fill="#fff"/><circle cx="224" cy="112" r="46" fill="#fff"/>
+   <g class="look" fill="#1a1a1a"><circle cx="116" cy="116" r="22"/><circle cx="224" cy="116" r="22"/></g>
+   <path d="M64 108A52 52 0 0 1 168 108L164 92 68 74ZM172 108A52 52 0 0 1 276 108L272 74 176 92Z" fill="#cc3321"/>
   </svg>
   <div>
-   <h2><span class="pt">em breve</span><span class="en">soon</span></h2>
-   <p><span class="pt">Todos sabem a palavra e desenham juntos. Menos um, que finge.</span><span class="en">Everyone knows the word and draws together. Except one, who is faking it.</span></p>
+   <h2><a class="go" href="tracoeiro/">traçoeiro</a></h2>
+   <p><span class="pt">Todos desenham juntos. Menos um, que não sabe a palavra e finge.</span><span class="en">Everyone draws together. One of you doesn’t know the word and is faking it.</span></p>
+   <a class="tv" href="tracoeiro/tv/"><span class="pt">Abrir na TV</span><span class="en">Open on the TV</span></a>
   </div>
  </article>
 </main>
