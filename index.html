@@ -51,18 +51,24 @@ main{flex:1;display:flex;flex-direction:column}
 /* somebody in this room is faking it */
 .look{animation:look 5s cubic-bezier(.7,0,.2,1) infinite}
 @keyframes look{0%,28%{transform:translateX(-13px)}36%,64%{transform:translateX(13px)}72%,86%{transform:translate(0,6px)}94%,100%{transform:translateX(-13px)}}
-.tip{animation:tip 2.2s ease-in-out infinite alternate;transform-origin:336px 146px}
-@keyframes tip{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
+/* Traçoeiro wears its own look: cordel booklets, black woodcut on pink paper */
+@font-face{font-family:Londrina;src:url(tracoeiro/londrina-900.woff2) format("woff2");font-weight:900;font-display:block}
+@font-face{font-family:Londrina;src:url(tracoeiro/londrina-400.woff2) format("woff2");font-weight:400;font-display:block}
+.cordel{font-family:Londrina,sans-serif;font-weight:400}.g.cordel h2{font-size:min(104px,24vw);letter-spacing:-.01em;margin-left:0;line-height:.86;filter:url(#cut)}
+.cordel p{font-size:25px;margin-top:10px}.cordel .tv{font-size:24px}.g.cordel svg{max-height:215px;height:215px;flex:none}
+.k{fill:#141414}.p{fill:var(--c)}.nf{fill:none}.ps{stroke:var(--c);stroke-linecap:round;stroke-linejoin:round}.ks{fill:none;stroke:#141414}.ks2{stroke:#141414}
+.cordel .look{animation:peer 6s cubic-bezier(.7,0,.2,1) infinite}@keyframes peer{0%,40%,100%{transform:none}48%,88%{transform:translateX(11px)}}
 
 @media (min-width:820px){
  main{flex-direction:row}.g{flex:1 1 0;padding:36px 36px 34px}.g svg{max-height:46vh;margin:auto 0}
- .g h2{font-size:min(150px,11vw)}.g p{font-size:min(34px,2.6vw);margin-top:20px}.tv{font-size:26px;margin-top:10px}
+ .g h2{font-size:min(150px,11vw)}.g.cordel h2{font-size:min(168px,12vw)}.g.cordel svg{height:46vh;max-height:46vh}.cordel p{font-size:min(36px,2.8vw)}.g p{font-size:min(34px,2.6vw);margin-top:20px}.tv{font-size:26px;margin-top:10px}
  header{padding-left:36px;padding-right:26px}
 }
 @media (prefers-reduced-motion:reduce){.g svg *{animation:none!important}.g svg{transition:none!important}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cut" x="-4%" y="-6%" width="108%" height="112%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/></filter></svg>
 <header>
  <h1><span class="pt">jogos</span><span class="en">games</span></h1>
  <button id="lang" type="button"><span class="pt" lang="en">English</span><span class="en" lang="pt-BR">Português</span></button>
@@ -88,15 +94,8 @@ main{flex:1;display:flex;flex-direction:column}
   </div>
  </article>
 
- <article class="g" style="--c:#cc3321;--f:#fff">
-  <svg viewBox="0 0 380 212" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
-   <path d="M62 34C58 62 74 76 96 76M278 34C282 62 266 76 244 76" stroke="#1a1a1a" stroke-width="17"/>
-   <path d="M84 176C112 204 150 204 178 184S232 160 262 184 326 202 336 142" stroke="#fff" stroke-width="15"/>
-   <g class="tip"><path d="M336 104L314 146Q336 134 358 146Z" fill="#fff" stroke="#fff" stroke-width="9"/></g>
-   <circle cx="116" cy="112" r="46" fill="#fff"/><circle cx="224" cy="112" r="46" fill="#fff"/>
-   <g class="look" fill="#1a1a1a"><circle cx="116" cy="116" r="22"/><circle cx="224" cy="116" r="22"/></g>
-   <path d="M64 108A52 52 0 0 1 168 108L164 92 68 74ZM172 108A52 52 0 0 1 276 108L272 74 176 92Z" fill="#cc3321"/>
-  </svg>
+ <article class="g cordel" style="--c:#f29db2;--f:#141414">
+  <svg class="devil" preserveAspectRatio="xMidYMid meet" viewBox="0 0 362 336" aria-hidden="true"><g filter="url(#cut)"><rect class="k" width="362" height="336"/><path class="p" d="M181 6L204 24 232 12 248 36 280 32 286 62 316 68 314 98 342 112 330 140 352 162 332 184 346 210 320 224 326 254 296 260 292 290H70L66 260 36 254 42 224 16 210 30 184 10 162 32 140 20 112 48 98 46 68 76 62 82 32 114 36 130 12 158 24Z"/><path class="k" d="M18 336C28 286 96 274 181 274C266 274 334 286 344 336Z"/><path class="k" d="M120 134C82 120 64 84 78 40C92 78 122 96 158 112Z"/><path class="k" d="M242 134C280 120 298 84 284 40C270 78 240 96 204 112Z"/><path class="k" d="M181 288C140 280 112 248 108 206L66 188L106 172C106 128 136 102 181 102C226 102 256 128 256 172L296 188L254 206C250 248 222 280 181 288Z"/><path class="k ps" stroke-width="5" d="M157 282L181 328L205 282Z"/><path class="p" d="M120 170L172 186C166 206 130 206 120 170ZM242 170L190 186C196 206 232 206 242 170ZM126 234C152 252 210 252 236 234C232 276 130 276 126 234Z"/><path class="ks" stroke-width="5" d="M146 242V264M163 246V268M181 248V270M199 246V268M216 242V264M130 253H232"/><path class="nf ps" stroke-width="5" d="M112 154L170 172M250 154L192 172M181 188L170 220H192M174 228C152 216 136 230 112 216M188 228C210 216 226 230 250 216M88 68L98 90M86 92L108 110M274 68L264 90M276 92L254 110M150 120L156 138M181 114V136M212 120L206 138M60 320L70 298M92 324L100 292M126 326L132 290M236 326L230 290M268 324L260 294M302 320L290 300"/><g transform="translate(306 220) rotate(24)"><path class="k ps" stroke-width="6" d="M-13 -92H13V60L0 90L-13 60Z"/><path class="nf ps" stroke-width="4" d="M-13 58H13M-13 -70H13M0 -66V52"/></g><path class="ks" stroke-width="20" d="M30 332C6 300 58 286 40 252"/><path class="nf ps" stroke-width="7" d="M30 334C6 300 58 286 40 250"/><path class="p ks2" stroke-width="4" d="M38 218L22 256L56 252Z"/></g><g class="look"><circle class="k" cx="152" cy="189" r="8"/><circle class="k" cx="222" cy="188" r="8"/></g></svg>
   <div>
    <h2><a class="go" href="tracoeiro/">traçoeiro</a></h2>
    <p><span class="pt">Todos desenham juntos. Menos um, que não sabe a palavra e finge.</span><span class="en">Everyone draws together. One of you doesn’t know the word and is faking it.</span></p>
