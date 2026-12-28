@@ -125,6 +125,16 @@ canvas{display:block;width:100%;height:100%;background:var(--w)}
 .ln .h{display:none;position:absolute;left:-5px;right:-5px;top:-27px;height:34px}.ln .h svg{display:block;width:100%;height:100%}
 .ln [aria-pressed=true] b{background:var(--k);color:var(--w)}.ln [aria-pressed=true] .h{display:block;animation:horn .25s cubic-bezier(.2,.9,.3,1.500)}@keyframes horn{from{transform:translateY(20px)}}
 
+/* the count: one row per person, a stamp for each vote, in the voter's ink */
+#tally{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:6px;padding-top:26px}
+#tally li{flex:1 1 0;max-height:104px;display:flex;align-items:center;gap:8px;border:4px solid var(--k);padding:0 10px;font-weight:900;line-height:1;overflow:hidden;transition:opacity .3s}
+#tally .n{flex:none;width:31%;font-size:min(29px,calc(260px/var(--n,1)));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tally .t{flex:none;min-width:.7em;text-align:right;font-size:min(46px,calc(400px/var(--n,1)))}
+.vs.v5 i{font-size:15px!important}.vs.v9 i{font-size:12px!important;padding:3px 4px;border-width:2px}
+.vs{flex:1;display:flex;flex-wrap:wrap;gap:4px;align-items:center;max-height:100%}
+.vs i{font-style:normal;font-weight:900;font-size:min(21px,calc(150px/var(--n,1)));line-height:1;padding:4px 6px 5px;border:3px solid var(--k);max-width:6em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:stamp .22s cubic-bezier(.2,.9,.3,1.300)}
+@keyframes stamp{from{transform:scale(2.200) rotate(-9deg);opacity:0}}
+#tally .off{opacity:.45}#tally .most,#tvb .most{outline:5px solid var(--k);outline-offset:-1px}
+
 /* caught: one last guess */
 #last{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:12px}
 #last .art{max-height:300px;min-height:0;margin-top:22px}
@@ -135,6 +145,10 @@ canvas{display:block;width:100%;height:100%;background:var(--w)}
 .rows{flex:none;display:grid;gap:4px;grid-template-columns:repeat(var(--rc,1),1fr)}
 .rows li{display:flex;align-items:center;height:var(--rh,42px);border:4px solid var(--k);padding:0 12px;font-size:calc(var(--rh,42px)*.66);font-weight:900;line-height:1}
 .rows .n{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rows .p,.tb .p{font-size:.72em;font-weight:400;fill:none}.rows .t{width:1.900em;text-align:right}
+.rows .v{width:58px;text-align:center}.rows .p{width:42px;text-align:right}.rows .v~.t{width:52px}
+.rows .hd{height:19px;border-color:transparent;font-size:18px;font-weight:400}.rows .hd .v{margin-right:42px}
+.two2 li{padding:0 6px}.two2 .v{width:32px}.two2 .p{width:22px}.two2 .v~.t{width:30px}.two2 .hd{font-size:14px}.two2 .hd .v{margin-right:16px}.two2 .hd .v~.t{width:36px}
+[data-ph=reveal] #note{min-height:59px;display:grid;place-items:center}
 
 /* end and drawings */
 #end{min-height:100dvh;display:flex;flex-direction:column;padding:calc(12px + var(--st)) 16px calc(16px + var(--sb))}
@@ -162,11 +176,13 @@ dialog .cta{width:calc(100% - 24px)!important;margin:0 12px calc(12px + var(--sb
 .toast{position:fixed;left:0;right:0;top:0;z-index:40;background:var(--k);color:var(--w);padding:calc(12px + var(--st)) 18px 14px;font-size:25px;font-weight:900;text-align:center;animation:down .2s}@keyframes down{from{transform:translateY(-100%)}}
 
 /* TV: sized in --px, one hundredth of a 16:9 screen */
-#tv{position:fixed;inset:0;max-width:none;background:var(--c);cursor:none;--px:1vw;font-size:calc(var(--px)*2.500)}
+#tv{position:fixed;inset:0;max-width:none;background:var(--c);--px:1vw;font-size:calc(var(--px)*2.500)}
+body:not(.mouse) #tv{cursor:none}
+#tvsnd{position:absolute;z-index:9;right:calc(var(--px)*2);bottom:calc(var(--px)*2);min-height:0;padding:calc(var(--px)*1.500) calc(var(--px)*2.600);font-size:calc(var(--px)*2.800);cursor:pointer}
 #tv>div{position:absolute;inset:0;display:flex;gap:calc(var(--px)*3);padding:calc(var(--px)*2.500) calc(var(--px)*3)}
 .tb{display:flex;flex-direction:column;gap:calc(var(--px)*.6)}
-.tb li{flex:1 1 0;max-height:calc(var(--px)*7);display:flex;align-items:center;gap:calc(var(--px)*1.500);padding:0 calc(var(--px)*1.600);border:calc(var(--px)*.5) solid var(--k);font-weight:900;line-height:1;font-size:min(calc(var(--px)*4.400),calc(var(--px)*24/var(--n,1)));transition:opacity .2s}
-.tb .n{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb li.off{opacity:.34}
+.tb li{flex:1 1 0;max-height:calc(var(--px)*7);display:flex;align-items:center;gap:calc(var(--px)*1.500);padding:0 calc(var(--px)*1.600);border:calc(var(--px)*.5) solid var(--k);font-weight:900;line-height:1;min-height:0;overflow:hidden;font-size:min(calc(var(--px)*4.400),calc(var(--px)*(24/var(--n,1) - 1.600)));transition:opacity .2s}
+.tb .n{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb li.off{opacity:.55}
 .tq{flex:none;width:calc(var(--px)*37);display:flex;flex-direction:column;justify-content:space-between}
 #tvscan{font-size:calc(var(--px)*4.200);font-weight:900;line-height:.95;text-wrap:balance}
 #tvqr{width:calc(var(--px)*32);aspect-ratio:1;padding:calc(var(--px)*.6)}#tvqr svg{display:block;width:100%;background:#fff;padding:8%}
@@ -184,6 +200,12 @@ dialog .cta{width:calc(100% - 24px)!important;margin:0 12px calc(12px + var(--sb
 .tvm{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--px)*2);padding-bottom:calc(var(--px)*2)}#tvs{flex:1;font-size:calc(var(--px)*3.300)}
 .tvsec{flex:none;width:calc(var(--px)*8);height:calc(var(--px)*8);border-radius:50%;background:var(--k);color:var(--c);display:grid;place-items:center;font-size:calc(var(--px)*4.600);line-height:1}.tvsec:empty{display:none}
 #tvb{flex:1;justify-content:flex-end}
+.tb .v{width:calc(var(--px)*8);text-align:center}.tb .v~.p{width:calc(var(--px)*4);text-align:right}.tb .v~.t{width:calc(var(--px)*6);text-align:right}.tb li:has(.v){gap:0}
+.tb .hd{flex:none;border-color:transparent;font-size:calc(var(--px)*2);font-weight:400}.tb .hd .v{margin-right:calc(var(--px)*4)}
+.tb.duo{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:calc(var(--px)*.6) calc(var(--px)*1);align-content:end}.duo li{padding:0 calc(var(--px)*1)}
+.duo .v{width:calc(var(--px)*3.600)}.duo .v~.p{width:calc(var(--px)*2.400)}.duo .v~.t{width:calc(var(--px)*3)}.duo .hd{font-size:calc(var(--px)*1.500);align-items:flex-end}.duo .hd .v{margin-right:calc(var(--px)*1.900)}.duo .hd .v~.t{width:calc(var(--px)*3.500)}
+.nosnd .tp,.nosnd .tr{padding-bottom:calc(var(--px)*8)}
+#tvb .vs{flex:3;gap:calc(var(--px)*.4)}#tvb .vs.v5 i{font-size:calc(var(--px)*1.500)!important}#tvb .vs.v9 i{font-size:calc(var(--px)*1.150)!important;padding:.2em .35em .25em}#tvb.duo .vs{display:none}#tvb li:has(.v9){max-height:none;flex:1.6}#tvb .vs i{font-size:min(calc(var(--px)*1.900),calc(var(--px)*(17/var(--n,1) - 1.400)));padding:.25em .4em .3em;border-width:calc(var(--px)*.3)}#tvb li:has(.vs) .n{flex:2.200;font-size:.85em}
 .solo .tc{display:none}.solo .tr{padding-top:0}.solo #tvs{font-size:calc(var(--px)*4.400)}
 [data-s=tv] .toast{font-size:2.600vw}
 @media(min-width:621px){#game{max-width:620px;left:50%;transform:translateX(-50%)}#view>*{width:100%;max-width:620px;margin-left:auto;margin-right:auto}}
@@ -234,6 +256,7 @@ dialog .cta{width:calc(100% - 24px)!important;margin:0 12px calc(12px + var(--sb
   </div>
   <div id="ord"></div>
   <div id="sus" hidden></div>
+  <ul id="tally" hidden></ul>
   <div id="last" hidden><h2 class="big" id="lh"></h2><p id="lp"></p><form id="lf"><input id="guess" type="text" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button class="cta" type="submit" data-t="send"></button></form><div class="art" id="lart"><svg class="devil" viewBox="0 0 362 336" aria-hidden="true"><g filter="url(#cut)"><rect class="k" width="362" height="336"/><path class="p" d="M181 6L204 24 232 12 248 36 280 32 286 62 316 68 314 98 342 112 330 140 352 162 332 184 346 210 320 224 326 254 296 260 292 290H70L66 260 36 254 42 224 16 210 30 184 10 162 32 140 20 112 48 98 46 68 76 62 82 32 114 36 130 12 158 24Z"/><path class="k" d="M18 336C28 286 96 274 181 274C266 274 334 286 344 336Z"/><path class="k" d="M120 134C82 120 64 84 78 40C92 78 122 96 158 112Z"/><path class="k" d="M242 134C280 120 298 84 284 40C270 78 240 96 204 112Z"/><path class="k" d="M181 288C140 280 112 248 108 206L66 188L106 172C106 128 136 102 181 102C226 102 256 128 256 172L296 188L254 206C250 248 222 280 181 288Z"/><path class="k ps" stroke-width="5" d="M157 282L181 328L205 282Z"/><path class="p" d="M120 170L172 186C166 206 130 206 120 170ZM242 170L190 186C196 206 232 206 242 170ZM126 234C152 252 210 252 236 234C232 276 130 276 126 234Z"/><path class="ks" stroke-width="5" d="M146 242V264M163 246V268M181 248V270M199 246V268M216 242V264M130 253H232"/><path class="nf ps" stroke-width="5" d="M112 154L170 172M250 154L192 172M181 188L170 220H192M174 228C152 216 136 230 112 216M188 228C210 216 226 230 250 216M88 68L98 90M86 92L108 110M274 68L264 90M276 92L254 110M150 120L156 138M181 114V136M212 120L206 138M60 320L70 298M92 324L100 292M126 326L132 290M236 326L230 290M268 324L260 294M302 320L290 300"/><g transform="translate(306 220) rotate(24)"><path class="k ps" stroke-width="6" d="M-13 -92H13V60L0 90L-13 60Z"/><path class="nf ps" stroke-width="4" d="M-13 58H13M-13 -70H13M0 -66V52"/></g><path class="ks" stroke-width="20" d="M30 332C6 300 58 286 40 252"/><path class="nf ps" stroke-width="7" d="M30 334C6 300 58 286 40 250"/><path class="p ks2" stroke-width="4" d="M38 218L22 256L56 252Z"/></g><g class="look"><circle class="k" cx="152" cy="189" r="8"/><circle class="k" cx="222" cy="188" r="8"/></g></svg></div></div>
   <ol class="rows" id="rrows" hidden></ol>
   <button id="peek" class="cta" type="button"></button>
@@ -250,10 +273,11 @@ dialog .cta{width:calc(100% - 24px)!important;margin:0 12px calc(12px + var(--sb
 
  <!-- the room's TV: games.pvillar.com/tracoeiro/tv -->
  <section id="tv" hidden>
+  <button id="tvsnd" type="button" class="cta" hidden></button>
   <div data-l="lobby">
    <div class="tq"><h1 id="tvscan"></h1><div id="tvqr" class="fr"></div><p><span id="tvurl"></span><span id="tvor"></span> <b id="tvbig"></b></p></div>
    <div class="tp"><h2 id="tvlogo" class="big">traçoeiro</h2><div class="art" id="tvart"><svg class="devil" viewBox="0 0 362 336" aria-hidden="true"><g filter="url(#cut)"><rect class="k" width="362" height="336"/><path class="p" d="M181 6L204 24 232 12 248 36 280 32 286 62 316 68 314 98 342 112 330 140 352 162 332 184 346 210 320 224 326 254 296 260 292 290H70L66 260 36 254 42 224 16 210 30 184 10 162 32 140 20 112 48 98 46 68 76 62 82 32 114 36 130 12 158 24Z"/><path class="k" d="M18 336C28 286 96 274 181 274C266 274 334 286 344 336Z"/><path class="k" d="M120 134C82 120 64 84 78 40C92 78 122 96 158 112Z"/><path class="k" d="M242 134C280 120 298 84 284 40C270 78 240 96 204 112Z"/><path class="k" d="M181 288C140 280 112 248 108 206L66 188L106 172C106 128 136 102 181 102C226 102 256 128 256 172L296 188L254 206C250 248 222 280 181 288Z"/><path class="k ps" stroke-width="5" d="M157 282L181 328L205 282Z"/><path class="p" d="M120 170L172 186C166 206 130 206 120 170ZM242 170L190 186C196 206 232 206 242 170ZM126 234C152 252 210 252 236 234C232 276 130 276 126 234Z"/><path class="ks" stroke-width="5" d="M146 242V264M163 246V268M181 248V270M199 246V268M216 242V264M130 253H232"/><path class="nf ps" stroke-width="5" d="M112 154L170 172M250 154L192 172M181 188L170 220H192M174 228C152 216 136 230 112 216M188 228C210 216 226 230 250 216M88 68L98 90M86 92L108 110M274 68L264 90M276 92L254 110M150 120L156 138M181 114V136M212 120L206 138M60 320L70 298M92 324L100 292M126 326L132 290M236 326L230 290M268 324L260 294M302 320L290 300"/><g transform="translate(306 220) rotate(24)"><path class="k ps" stroke-width="6" d="M-13 -92H13V60L0 90L-13 60Z"/><path class="nf ps" stroke-width="4" d="M-13 58H13M-13 -70H13M0 -66V52"/></g><path class="ks" stroke-width="20" d="M30 332C6 300 58 286 40 252"/><path class="nf ps" stroke-width="7" d="M30 334C6 300 58 286 40 250"/><path class="p ks2" stroke-width="4" d="M38 218L22 256L56 252Z"/></g><g class="look"><circle class="k" cx="152" cy="189" r="8"/><circle class="k" cx="222" cy="188" r="8"/></g></svg></div><ul id="tvpl" class="tb"></ul><p id="tvfoot"></p>
-    <label id="tvhave"><span id="tvhl"></span><input id="tvcode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><p id="tvsnd"></p></div>
+    <label id="tvhave"><span id="tvhl"></span><input id="tvcode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></label></div>
   </div>
   <div data-l="play" hidden>
    <div class="tc"><svg viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="M-1 3Q50 17 101 3" vector-effect="non-scaling-stroke"/></svg><div class="fr"><canvas id="tvcv"></canvas></div><i class="peg"></i></div>
@@ -272,6 +296,6 @@ dialog .cta{width:calc(100% - 24px)!important;margin:0 12px calc(12px + var(--sb
 <script src="../rabisco/vendor/qrcode.min.js?v=20261221d"></script>
 <script src="../rabisco/words.js?v=20261221d"></script>
 <script src="../rabisco/net.js?v=20261221d"></script>
-<script src="app.js?v=20261221g"></script>
+<script src="app.js?v=20261227d"></script>
 </body>
 </html>
