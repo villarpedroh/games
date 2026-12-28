@@ -24,7 +24,7 @@ voids:'O traçoeiro saiu. Nova rodada.',watch:'Você entra na próxima rodada',r
 won:'ganhou o jogo.',again:'Jogar de novo',againby:n=>`${n} pode começar outra`,save:'Guardar',nextd:'Próximo',by:n=>`Traçoeiro: ${n}`,saved:'Imagem guardada',pt:'pts',
 how:'Como se joga',rules:['Todo mundo recebe a mesma palavra, menos uma pessoa: o traçoeiro.','Na sua vez, faça um traço só no desenho de todos. Mostre que você sabe a palavra, sem entregar demais.','No fim, conversem e votem em quem estava fingindo. Se der empate, ninguém é acusado.','Se o traçoeiro for pego, ainda pode roubar a rodada acertando a palavra.','Votou certo: +1. Pegaram e o traçoeiro errou: +1 para o grupo. Traçoeiro escapou: +3. Roubou: +2.'],
 tvline:'Mostrar na TV',tvon:'TV conectada',tvh:'O desenho também na TV',tv1:'Na TV, ou num computador ligado nela, abra',tv2:'e digite',tv3:'A palavra nunca aparece na TV antes do fim da rodada.',how2:'Como faz',
-tvscan:'Aponte a câmera do celular para jogar',tvnone:'Quem entrar aparece aqui',tvhave:'Já tem uma sala no celular? Digite o código:',tvsound:'Clique ou aperte OK para ligar o som',tvmute:'TV conectada, mas sem som. Clique nela uma vez.',music:'Música na TV',on:'Ligada',off:'Desligada',sure:'Toque de novo para sair',votes:'Os votos',nv:n=>n===1?'1 voto':`${n} votos`,most:n=>`${n} levou mais votos.`,even:'Empate! Ninguém é acusado.',novote:'Ninguém votou.',and:'E o traçoeiro era',hv:'votos',hp:'pontos',tie:'Empate!',nobody:'Empate geral.',tvstart:n=>`${n} começa pelo celular`,
+tvscan:'Aponte a câmera do celular para jogar',tvnone:'Quem entrar aparece aqui',tvhave:'Já tem uma sala no celular? Digite o código:',tvsound:'Clique ou aperte OK para ligar o som',tvmute:'TV conectada, mas sem som. Clique nela uma vez.',music:'Música na TV',on:'Ligada',off:'Desligada',sure:'Toque de novo para sair',votes:'Os votos',talk:'Conversem primeiro',talkp:'Quem desenhou estranho? A votação já abre.',openv:'Abrir a votação',soon:'A votação já abre',skip:n=>`Pular a vez de ${n}`,stop:'Encerrar o jogo',sure2:'Toque de novo para encerrar',nv:n=>n===1?'1 voto':`${n} votos`,most:n=>`${n} levou mais votos.`,even:'Empate! Ninguém é acusado.',novote:'Ninguém votou.',and:'E o traçoeiro era',hv:'votos',hp:'pontos',tie:'Empate!',nobody:'Empate geral.',tvstart:n=>`${n} começa pelo celular`,
 tvcard:'Olhem o celular',tvcardp:'Um de vocês é o traçoeiro.',tvvote:'Conversem e votem no celular.',
 cn:['Azul','Vermelho','Amarelo','Rosa','Verde','Laranja','Roxo','Céu','Marrom','Menta','Vinho','Grafite']},
 en:{yourname:'Your name',nameph:'Name',yourcol:'Your ink',create:'Start a room',tojoin:'Join with code',joincode:c=>`Join ${c}`,other:'Português',all:'Back to games',
@@ -47,7 +47,7 @@ voids:'The traçoeiro left. New round.',watch:'You’re in from the next round',
 won:'won the game.',again:'Play again',againby:n=>`${n} can start another`,save:'Save',nextd:'Next',by:n=>`Traçoeiro: ${n}`,saved:'Picture saved',pt:'pts',
 how:'How to play',rules:['Everyone gets the same word, except one person: the traçoeiro, the traitor.','On your turn, add one line to the shared drawing. Show you know the word without giving it away.','At the end, talk it over and vote for who was faking. If it’s a tie, nobody is accused.','A traçoeiro who gets caught can still steal the round by guessing the word.','Right vote: +1. Caught and guessed wrong: +1 for the group. Got away: +3. Stole it: +2.'],
 tvline:'Show on a TV',tvon:'TV connected',tvh:'Put the drawing on a TV too',tv1:'On the TV, or a computer plugged into it, open',tv2:'and type',tv3:'The word never shows on the TV before the round is over.',how2:'How',
-tvscan:'Point your phone’s camera here to play',tvnone:'Players show up here',tvhave:'Already have a room on a phone? Type its code:',tvsound:'Click or press OK to turn on the sound',tvmute:'TV connected, but silent. Click on it once.',music:'Music on the TV',on:'On',off:'Off',sure:'Tap again to leave',votes:'The votes',nv:n=>n===1?'1 vote':`${n} votes`,most:n=>`${n} got the most votes.`,even:'It’s a tie! Nobody is accused.',novote:'Nobody voted.',and:'And the traçoeiro was',hv:'votes',hp:'points',tie:'It’s a tie!',nobody:'All tied.',tvstart:n=>`${n} starts it from their phone`,
+tvscan:'Point your phone’s camera here to play',tvnone:'Players show up here',tvhave:'Already have a room on a phone? Type its code:',tvsound:'Click or press OK to turn on the sound',tvmute:'TV connected, but silent. Click on it once.',music:'Music on the TV',on:'On',off:'Off',sure:'Tap again to leave',votes:'The votes',talk:'Talk it over first',talkp:'Whose lines look off? Voting opens in a moment.',openv:'Open the vote',soon:'Voting opens soon',skip:n=>`Skip ${n}’s turn`,stop:'End the game',sure2:'Tap again to end it',nv:n=>n===1?'1 vote':`${n} votes`,most:n=>`${n} got the most votes.`,even:'It’s a tie! Nobody is accused.',novote:'Nobody voted.',and:'And the traçoeiro was',hv:'votes',hp:'points',tie:'It’s a tie!',nobody:'All tied.',tvstart:n=>`${n} starts it from their phone`,
 tvcard:'Look at your phone',tvcardp:'One of you is the traçoeiro.',tvvote:'Talk it over, then vote on your phone.',
 cn:['Blue','Red','Yellow','Pink','Green','Orange','Purple','Sky','Brown','Mint','Wine','Graphite']}
 };
@@ -77,7 +77,7 @@ const paintIn=i=>{const k=pc(i);return `background:${k.c};color:${k.f}`};
 const PAPER={pink:'#f29db2',yellow:'#f4cd46',teal:'#86cbb9',orange:'#f0904c'};
 let paperOn='';
 function dress(p){if(paperOn===p)return;paperOn=p;document.documentElement.style.setProperty('--c',PAPER[p]);$('tc').content=PAPER[p]}
-const MIN=3,TURN=25000,COUNT0=900,COUNT1=650;          // the votes land one by one: when the first comes, and the gap
+const MIN=3,TURN=25000,TALK=30000,COUNT0=900,COUNT1=650;          // the votes land one by one: when the first comes, and the gap
 const inkOf=i=>{const [c,l]=PC[(i|0)%PC.length]||PC[0];return l?c:mix(c,.74)};      // pale colours a little deeper, to read on white paper
 let L=ls.get('rb.lang')||((navigator.language||'').toLowerCase().startsWith('pt')?'pt':'en');if(!T[L])L='en';
 const tx=(k,...a)=>{const v=T[L][k];return typeof v==='function'?v(...a):v};
@@ -284,7 +284,7 @@ function hostTick(){
  // Someone dropped out. The clock only stops when the game needs something from that person right now; after 15 seconds they're out of the round.
  const gone=hs.ord.filter(id=>!hp(id)?.a&&!hs.out.includes(id)),late=gone.find(id=>now-(goneAt.get(id)||now)>15000);
  const need=hs.ph==='card'?gone.find(id=>!hs.ry.includes(id)):hs.ph==='draw'?gone.find(id=>id===turnId()):hs.ph==='vote'?gone.find(id=>!hs.vt.some(v=>v[0]===id)):hs.ph==='guess'?gone.find(id=>id===hs.im):'';
- if(late&&['card','draw','vote'].includes(hs.ph)){
+ if(late&&['card','draw','talk','vote'].includes(hs.ph)){
   hs.out.push(late);delete hs.hd;
   if(inGame().length<MIN&&hs.ph!=='vote'){endGame();return publish()}
   if(late===hs.im&&hs.ph!=='vote'){hs.rd--;hs.vd=(hs.vd|0)+1;newRound();return publish()}
@@ -297,6 +297,7 @@ function hostTick(){
  else if(hs.ph==='draw'){
   if(hs.rem>0)lateAt=0;else if(!lateAt)lateAt=now;                             // a line finished right at zero still counts
   if(hs.out.includes(hs.ord[hs.ti%hs.ord.length])||(lateAt&&now-lateAt>1300)){hs.sk.push(hs.ti);advance();return publish()}
+ }else if(hs.ph==='talk'){if(hs.rem<=0){setPh('vote',120000);return publish()}
  }else if(hs.ph==='vote'){
   if(on.every(id=>hs.vt.some(v=>v[0]===id))&&hs.rem>3000){hs.rem=3000;hs.tot=3000;return publish()}
   if(hs.rem<=0){setPh('count',COUNT0+hs.vt.length*COUNT1+3200);return publish()}
@@ -320,14 +321,19 @@ function pickWord(){
  const d=hs.set.d,all=WORDS.map((w,i)=>i).filter(i=>hs.set.c.includes(WORDS[i][2])&&(d===1||WORDS[i][3]===(d===2?1:0)));
  const fresh=all.filter(i=>!hs.used.includes(i)),src=fresh.length?fresh:all;return src[Math.random()*src.length|0]??0;
 }
+function pickFaker(act){
+ const w=act.map(id=>Math.pow(.55,hp(id).f|0)*(id===hs.li?.35:1));let x=Math.random()*w.reduce((a,b)=>a+b,0),i=0;
+ while(i<act.length-1&&(x-=w[i])>0)i++;
+ const p=hp(act[i]);p.f=(p.f|0)+1;hs.li=p.id;return p.id;                       // less likely again, but never impossible, so nobody can rule them out
+}
 function newRound(){
  const act=hs.pl.filter(p=>p.a).map(p=>p.id);
  if(act.length<MIN||hs.rd>=hs.set.r)return endGame();
- hs.rd++;hs.gn++;hs.im=act[Math.random()*act.length|0];hs.ord=shuffle(act);
+ hs.rd++;hs.gn++;hs.im=pickFaker(act);hs.ord=shuffle(act);
  if(hs.ord[0]===hs.im)shuffle(hs.ord);                                         // starting blind is brutal: make it rare, but never impossible
  hs.w=pickWord();hs.used.push(hs.w);hs.ti=0;hs.sk=[];hs.out=[];hs.ry=[];hs.vt=[];hs.gs='';hs.res='';hs.pl.forEach(p=>p.tp=0);setPh('card',30000);
 }
-function advance(){hs.ti++;if(hs.ti>=hs.ord.length*hs.set.l)setPh('vote',120000);else setPh('draw',TURN)}
+function advance(){hs.ti++;if(hs.ti>=hs.ord.length*hs.set.l)setPh('talk',TALK);else setPh('draw',TURN)}
 const votesFor=(h,id)=>h.vt.filter(v=>v[1]===id).length;
 function accused(h){const n={};for(const [,t] of h.vt)n[t]=(n[t]|0)+1;const top=Math.max(0,...Object.values(n)),lead=Object.keys(n).filter(k=>n[k]===top);return lead.length===1?lead[0]:''}
 function countVotes(){
@@ -340,10 +346,12 @@ function finish(res){
  setPh('reveal',25000);
 }
 function endGame(){hs.ph='end';hs.rem=0;hs.ord=[];hs.im=''}
-function startGame(){hs.pl=hs.pl.filter(p=>p.a);if(hs.pl.length<MIN)return;hs.pl.forEach(p=>{p.s=0;p.tp=0});hs.rd=0;newRound();publish()}
+function startGame(){hs.pl=hs.pl.filter(p=>p.a);if(hs.pl.length<MIN)return;hs.pl.forEach(p=>{p.s=0;p.tp=0;p.f=0});hs.rd=0;newRound();publish()}
 $('start').onclick=()=>{if(isHost)startGame()};
-$('again').onclick=()=>{if(isHost){hs.pl=hs.pl.filter(p=>p.a);hs.pl.forEach(p=>{p.s=0;p.tp=0});hs.ph='lobby';hs.rd=0;hs.ord=[];publish()}};
-$('nextb').onclick=()=>{if(isHost&&hs.ph==='reveal'){newRound();publish()}};
+function toLobby(){hs.pl=hs.pl.filter(p=>p.a);hs.pl.forEach(p=>{p.s=0;p.tp=0});hs.ph='lobby';hs.rd=0;hs.ord=[];hs.im='';delete hs.hd;publish()}
+$('again').onclick=()=>{if(isHost)toLobby()};
+function stopGame(){if(hs.rd<=1&&hs.ph!=='reveal')toLobby();else{delete hs.hd;endGame();publish()}}      // nothing scored yet: straight back to the room
+$('nextb').onclick=()=>{if(!isHost)return;if(hs.ph==='reveal'){newRound();publish()}else if(hs.ph==='talk'){setPh('vote',120000);publish()}};
 
 /* ---------- the drawing ---------- */
 const player=id=>st?.pl.find(p=>p.id===id);
@@ -362,7 +370,7 @@ const len=p=>{let s=0;for(let i=1;i<p.length;i++)s+=Math.hypot(p[i][0]-p[i-1][0]
 function collect(){                                                             // finished lines travel in each player's presence
  if(!st||!R||!st.ord.length)return;
  for(const q of R.peers()){const k=q.presence?.k;if(!Array.isArray(k)||k[0]!==st.gn||!Array.isArray(k[1]))continue;
-  for(const x of k[1])if(Array.isArray(x)&&Number.isInteger(x[0])&&x[0]>=0&&x[0]<=st.ti&&turnOf(x[0])===q.presence.pid&&!ink.has(x[0])){const p=dec(x[1]);if(p?.length){ink.set(x[0],p);redraw()}}}
+  for(const x of k[1])if(Array.isArray(x)&&Number.isInteger(x[0])&&x[0]>=0&&x[0]<=st.ti&&turnOf(x[0])===q.presence.pid&&!ink.has(x[0])&&!st.sk.includes(x[0])){const p=dec(x[1]);if(p?.length){ink.set(x[0],p);redraw()}}}
  const miss=[];for(let i=0;i<st.ti;i++)if(!ink.has(i)&&!st.sk.includes(i))miss.push(i);
  if(!miss.length)missAt=0;else if(!missAt)missAt=Date.now();else if(Date.now()-missAt>900){missAt=Date.now();for(const i of miss.slice(0,8))R.emit('want',{g:st.gn,i}).catch(()=>{})}
 }
@@ -454,7 +462,7 @@ function render(){
  const t=st.ph==='lobby'?'room':st.ph==='end'?'end':'game';
  if(screen!==t){if(!$('view').hidden)closeView();show(t)}
  if(t==='room')renderRoom();else if(t==='end')renderEnd();else renderGame();
- if(st.ph!=='lobby'&&$('dset').open)$('dset').close();
+ if(st.ph!=='lobby'&&$('dset').open)$('dset').close();if(menuOn&&$('dmenu').open)renderMenu();
 }
 function renderRoom(){
  dress('pink');if(text($('bigcode'),code))$('qr').innerHTML=qrSvg(link());
@@ -485,10 +493,11 @@ $('dset').onclick=e=>{
  if(k==='c'){const c=new Set(hs.set.c);if(c.has(v)){if(c.size>1)c.delete(v)}else c.add(v);hs.set.c=[...c].sort((a,b)=>a-b)}else hs.set[k]=v;
  publish();$('dset').querySelector(`[data-s="${k}"][data-v="${b.dataset.v}"]`)?.focus({preventScroll:true});
 };
-let quitAsk=false;
-function renderMenu(){put($('dmenu'),`<div class="sh"><h2>${esc(tx('how'))}</h2><ol>${T[L].rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ol><div class="menu"><button type="button" data-m="s"><span>${esc(tx(muted?'sndoff':'sndon'))}</span><u>${esc(tx('change'))}</u></button><button type="button" data-m="l"><span>${L==='pt'?'Português':'English'}</span><u>${esc(tx('change'))}</u></button>${isHost&&tvOn?`<button type="button" data-m="t"><span>${esc(tx('music'))}: ${esc(tx(hs.set.m===0?'off':'on').toLowerCase())}</span><u>${esc(tx('change'))}</u></button>`:''}<button type="button" data-m="q">${esc(tx(quitAsk?'sure':'leave'))}</button></div></div><button type="button" class="cta blk" data-m="x" style="width:100%">${esc(tx('close'))}</button>`)}
-$('gm').onclick=()=>{quitAsk=false;renderMenu();$('dmenu').showModal()};
-$('dmenu').onclick=e=>{const m=e.target===$('dmenu')?'x':e.target.closest('[data-m]')?.dataset.m;if(m==='s'){setMute(!muted);renderMenu()}else if(m==='l'){setLang(L==='pt'?'en':'pt');renderMenu()}else if(m==='t'&&isHost){hs.set.m=hs.set.m===0?1:0;publish();renderMenu()}else if(m==='q'){if(!quitAsk){quitAsk=true;renderMenu();return}$('dmenu').close();leave()}else if(m==='x')$('dmenu').close()};
+let quitAsk=false,stopAsk=false,menuOn=false,skipTi=-1;
+function renderMenu(){menuOn=true;const run=isHost&&!['lobby','end'].includes(hs.ph),sk=run&&hs.ph==='draw';skipTi=sk?hs.ti:-1;put($('dmenu'),`<div class="sh"><div class="menu">${sk?`<button type="button" data-m="k">${esc(tx('skip',pname(turnId())))}</button>`:''}${run?`<button type="button" data-m="e">${esc(tx(stopAsk?'sure2':'stop'))}</button>`:''}<button type="button" data-m="s"><span>${esc(tx(muted?'sndoff':'sndon'))}</span><u>${esc(tx('change'))}</u></button><button type="button" data-m="l"><span>${L==='pt'?'Português':'English'}</span><u>${esc(tx('change'))}</u></button>${isHost&&tvOn?`<button type="button" data-m="t"><span>${esc(tx('music'))}: ${esc(tx(hs.set.m===0?'off':'on').toLowerCase())}</span><u>${esc(tx('change'))}</u></button>`:''}<button type="button" data-m="q">${esc(tx(quitAsk?'sure':'leave'))}</button></div><h2>${esc(tx('how'))}</h2><ol>${T[L].rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ol></div><button type="button" class="cta blk" data-m="x" style="width:100%">${esc(tx('close'))}</button>`)}
+$('gm').onclick=()=>{quitAsk=stopAsk=false;renderMenu();$('dmenu').showModal()};
+$('dmenu').addEventListener('close',()=>{menuOn=false});
+$('dmenu').onclick=e=>{const m=e.target===$('dmenu')?'x':e.target.closest('[data-m]')?.dataset.m;if(m==='s'){setMute(!muted);renderMenu()}else if(m==='l'){setLang(L==='pt'?'en':'pt');renderMenu()}else if(m==='k'){if(isHost&&hs.ph==='draw'&&hs.ti===skipTi){hs.sk.push(hs.ti);advance();delete hs.hd;publish()}$('dmenu').close()}else if(m==='e'&&isHost){if(!stopAsk){stopAsk=true;renderMenu();return}$('dmenu').close();stopGame()}else if(m==='t'&&isHost){hs.set.m=hs.set.m===0?1:0;publish();renderMenu()}else if(m==='q'){if(!quitAsk){quitAsk=true;renderMenu();return}$('dmenu').close();leave()}else if(m==='x')$('dmenu').close()};
 const nice=()=>shareBase().replace(/^https?:\/\/(www\.)?/,'').replace(/(index\.html)?$/,'');
 $('tvline').onclick=()=>{if(tvOn)return;$('dmenu')._h=null;put($('dmenu'),`<div class="sh"><h2>${esc(tx('tvh'))}</h2><p class="tvs">${esc(tx('tv1'))} <b>${esc(nice())}tv</b> ${esc(tx('tv2'))} <b>${esc(code)}</b></p><p>${esc(tx('tv3'))}</p></div><button type="button" class="cta blk" data-m="x" style="width:100%">${esc(tx('done'))}</button>`);$('dmenu').showModal()};
 
@@ -496,13 +505,14 @@ const hush=()=>st.ph==='reveal'&&st.res==='esc'&&shownG!==st.gn;                
 function result(){if(hush())return tx('and')+'…';return tx(st.im===me.pid&&!TV?'wasme':'was',pname(st.im))+' '+(st.res==='lost'?tx('lost',st.gs):tx(st.res||'esc'))}
 function renderGame(){
  const ph=st.ph,inIt=st.ord.includes(me.pid),total=st.ord.length*st.set.l,g=$('game'),im=st.im===me.pid;
- dress({card:'yellow',draw:'teal',vote:'orange',count:'orange',guess:'yellow',reveal:'pink'}[ph]||'pink');if(g.dataset.ph!==ph){g.dataset.ph=ph;requestAnimationFrame(redraw)}
+ dress({card:'yellow',draw:'teal',talk:'orange',vote:'orange',count:'orange',guess:'yellow',reveal:'pink'}[ph]||'pink');if(g.dataset.ph!==ph){g.dataset.ph=ph;requestAnimationFrame(redraw)}
  g.classList.toggle('mine',myTurn());text($('gw'),ph==='draw'?tx('line',st.ti+1,total):tx('round',st.rd,st.set.r));
  // the title changes with each part of the game
- const ttl=ph==='draw'?(turnOf(st.ti)===me.pid?tx('turn'):tx('isdraw',pname(turnOf(st.ti)))):ph==='vote'?tx('who'):ph==='count'?tx('votes'):ph==='reveal'?wordOf(st,st.w):'',T1=$('ttl');
- T1.hidden=!ttl;if(ttl&&text(T1,ttl))fit(T1,ph==='reveal'?(innerHeight<680?84:112):innerHeight<620?42:54,24);
+ const ttl=ph==='draw'?(turnOf(st.ti)===me.pid?tx('turn'):tx('isdraw',pname(turnOf(st.ti)))):ph==='talk'?tx('talk'):ph==='vote'?tx('who'):ph==='count'?tx('votes'):ph==='reveal'?wordOf(st,st.w):'',T1=$('ttl');
+ T1.hidden=!ttl;if(ttl&&text(T1,ttl))fit(T1,ph==='reveal'?(st.pl.length>5?76:innerHeight<680?84:112):innerHeight<620?42:54,24);
  const show=(id,v)=>{$(id).hidden=!v};
- show('stage',['card','draw','reveal'].includes(ph));show('sqw',ph!=='card');$('stage').classList.toggle('peg',ph==='card');show('cover',ph==='card');show('ready',ph==='card');show('ord',ph==='draw');show('sus',ph==='vote');show('tally',ph==='count');show('last',ph==='guess');show('rrows',ph==='reveal');show('nextb',ph==='reveal');show('peek',ph==='draw'&&inIt);
+ show('stage',['card','draw','talk','reveal'].includes(ph));show('sqw',ph!=='card');$('stage').classList.toggle('peg',ph==='card');show('cover',ph==='card');show('ready',ph==='card');show('ord',ph==='draw'||ph==='talk');show('sus',ph==='vote');show('tally',ph==='count');show('last',ph==='guess');const big=ph==='reveal'&&st.pl.length>5&&scoreG!==st.gn;g.classList.toggle('bigpic',big);show('rrows',ph==='reveal'&&!big);show('nextb',ph==='reveal'||ph==='talk');       // a crowd: the drawing gets the whole screen while it plays back, then the scores
+ show('peek',ph==='draw'&&inIt);
  text($('peek'),tx('peek'));let note='';
  if(ph==='card'){
   const ok=st.ry.includes(me.pid)||myP.ok===st.gn,cb=$('cover'),left=st.ord.filter(id=>player(id)?.a&&!st.ry.includes(id));
@@ -511,6 +521,9 @@ function renderGame(){
  }else if(ph==='draw'){
   const nx=st.ti+1<total?turnOf(st.ti+1):'';note=!inIt?tx('watch'):!nx?tx('thenvote'):nx===me.pid?tx('thenme'):tx('then',pname(nx));
   $('ord').classList.toggle('many',st.ord.length>6);put($('ord'),st.ord.map((id,i)=>`<span class="${i===st.ti%st.ord.length?'now':''}${player(id)?.a?'':' off'}" style="${paintIn(player(id)?.c)}">${esc(pname(id))}</span>`).join(''));
+ }else if(ph==='talk'){
+  note=tx('talkp');$('ord').classList.toggle('many',st.ord.length>6);put($('ord'),st.ord.map(id=>`<span class="${player(id)?.a?'':'off'}" style="${paintIn(player(id)?.c)}">${esc(pname(id))}</span>`).join(''));
+  $('nextb').disabled=!isHost;text($('nextb'),tx(isHost?'openv':'soon'));
  }else if(ph==='vote'){
   const left=st.ord.filter(id=>player(id)?.a&&!st.out.includes(id)&&!st.vt.some(v=>v[0]===id));if(!vote){const v=st.vt.find(v=>v[0]===me.pid);if(v)vote=v[1]}
   note=!inIt?tx('watch'):!vote?tx('votep'):tx('voted',pname(vote))+' '+(left.length?tx('left',names(left)):tx('closing'));
@@ -538,8 +551,8 @@ function hang(ids,can){
  for(const b of el.querySelectorAll('[data-p]'))b.setAttribute('aria-pressed',vote===b.dataset.p);
 }
 function startReplay(){if(st.ph==='reveal'){if(playedG!==st.gn){playedG=st.gn;playing=true;setTimeout(()=>{if(st?.ph!=='reveal'){playing=false;return}replay(canvas(),items(),()=>{playing=false;shown()})},350)}}else if(playing){playing=false;cancelAnimationFrame(playT)}}
-let playedG=-1,shownG=-1;
-function shown(){if(shownG===st?.gn)return;shownG=st.gn;sfx(st.res==='lost'?'got':'esc');render()}
+let playedG=-1,shownG=-1,scoreG=-1;
+function shown(){if(shownG===st?.gn)return;shownG=st.gn;sfx(st.res==='lost'?'got':'esc');render();const g=st.gn;setTimeout(()=>{scoreG=g;if(st?.ph==='reveal')render()},3000)}
 /* the votes, landing one at a time on whoever they accuse */
 let landed=-1,landG=-1;
 const landing=()=>Math.max(0,Math.min(st.vt.length,Math.floor((st.tot-Math.max(0,localEnd-Date.now())-COUNT0)/COUNT1)+1));
@@ -632,6 +645,7 @@ const SFX={
  got:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.08,i===3?.45:.2,'triangle',.2)),
  esc:()=>[392,370,349,330,196].forEach((f,i)=>tone(f,i*.11,i===4?.7:.12,'sawtooth',.06)),
  end:()=>[523,523,659,784,659,784].forEach((f,i)=>tone(f,i*.13,i===5?.7:.15,'triangle',.18)),
+ open:()=>{tone(392,0,.12,'triangle',.14);tone(587,.13,.3,'triangle',.16)},
  stamp:()=>tone(150,0,.12,'square',.09,70),
  join:()=>tone(600,0,.12,'sine',.1,950),tick:()=>tone(1250,0,.05,'square',.04),pop:()=>tone(420,0,.09,'sine',.09,760)
 };
@@ -641,14 +655,14 @@ function events(prev,h){
  if(!prev)return;let k='';const mine=h.ph==='draw'&&h.ord[h.ti%h.ord.length]===me.pid;
  if(h.pl.length>prev.pl.length&&h.ph==='lobby')k='join';
  if((h.vd|0)>(prev.vd|0))toast(tx('voids'));
- if(prev.ph!==h.ph||prev.gn!==h.gn)k={card:'card',vote:'vote',end:'end'}[h.ph]||k;
+ if(prev.ph!==h.ph||prev.gn!==h.gn)k={card:'card',talk:'vote',vote:'open',end:'end'}[h.ph]||k;
  if(mine&&!TV&&(prev.ti!==h.ti||prev.ph!==h.ph)){k='turn';buzz([60,50,60])}else if(h.ph==='draw'&&prev.ph==='draw'&&prev.ti!==h.ti&&TV)k='pop';
  if(k)sfx(k);
 }
 function renderMute(){const b=$('hsnd');b.innerHTML=`<svg viewBox="0 0 26 24" aria-hidden="true">${SPK}${muted?'<path d="M17 8.500l7 7M24 8.500l-7 7" stroke="currentColor" stroke-width="3"/>':'<path d="M17 8q3.500 4 0 8M20.500 4.500q6 7.500 0 15" fill="none" stroke="currentColor" stroke-width="3"/>'}</svg>`;b.setAttribute('aria-label',tx(muted?'sndoff':'sndon'))}
 /* ---------- the TV's music and effects (files in som/, made by som/music.py) ---------- */
-const TUNE={lobby:'sala',card:'carta',draw:'traco',vote:'voto',guess:'palpite',reveal:'rufo',end:'fim'};
-const HIT={join:'entrou',card:'votacao',vote:'votacao',turn:'vez',pop:'linha',stamp:'carimbo',tick:'tique',got:'pegou',esc:'escapou',end:'pegou'};
+const TUNE={lobby:'sala',card:'carta',draw:'traco',talk:'voto',vote:'voto',guess:'palpite',reveal:'rufo',end:'fim'};
+const HIT={join:'entrou',card:'votacao',vote:'votacao',open:'vez',turn:'vez',pop:'linha',stamp:'carimbo',tick:'tique',got:'pegou',esc:'escapou',end:'pegou'};
 const buf={};let bus=null,tune=null,tuneK='';
 function tvAudio(){
  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}   // an iPad on silent still plays
@@ -695,9 +709,10 @@ function renderTV(){
   tvMusic();return;
  }
  const by=order(st.pl.filter(p=>p.a||p.s||p.tp)),inR=st.ord.map(player).filter(Boolean);let t='',s='';
- dress({card:'yellow',draw:'teal',vote:'orange',count:'orange',guess:'yellow',reveal:'pink',end:'yellow'}[ph]||'pink');if(ph==='end')[t,s]=winner();
+ dress({card:'yellow',draw:'teal',talk:'orange',vote:'orange',count:'orange',guess:'yellow',reveal:'pink',end:'yellow'}[ph]||'pink');if(ph==='end')[t,s]=winner();
  if(ph==='card'){t=tx('tvcard');s=tx('tvcardp');bands($('tvb'),inR,p=>[!st.ry.includes(p.id)])}
  else if(ph==='draw'){t=pname(turnOf(st.ti));s=tx('line',st.ti+1,st.ord.length*st.set.l);bands($('tvb'),inR,p=>[p.id!==turnOf(st.ti)])}
+ else if(ph==='talk'){t=tx('talk');s=tx('talkp');bands($('tvb'),inR,p=>[!p.a])}
  else if(ph==='vote'){t=tx('who');s=tx('tvvote');bands($('tvb'),inR,p=>[!st.vt.some(v=>v[0]===p.id)])}
  else if(ph==='count'){t=tx('votes');s=tally($('tvb'));for(const e of document.querySelectorAll('.tvsec'))text(e,'')}
  else if(ph==='guess'){t=tx('caught',pname(st.im));s=tx('caughtp');bands($('tvb'),inR,p=>{const n=st.vt.filter(v=>v[1]===p.id).length;return[!n,n?`<span class="p">${esc(tx('nv',n))}</span>`:'']})}

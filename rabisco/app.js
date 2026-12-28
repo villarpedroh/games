@@ -15,7 +15,7 @@ won:n=>`ganhou. ${n===1?'1 desenho':n+' desenhos'} para guardar.`,wonone:'ganhou
 sndon:'Som ligado',sndoff:'Som desligado',how:'Como se joga',menu:'Menu',leave:'Sair do jogo',lang:'Idioma',close:'Fechar',
 rules:['Uma pessoa cria a sala. O resto aponta a câmera para o QR code.','Na sua vez, escolha uma palavra e desenhe.','Os outros digitam o que acham que é. Quem acerta antes ganha mais pontos, e quem desenha ganha 25 por acerto.'],
 tvline:'Mostrar na TV',tvon:'TV conectada',tvh:'O desenho vai para a TV',tv1:'Na TV, ou num computador ligado nela, abra',tv2:'e digite',tv3:'Quem adivinha usa o celular só para digitar. Se a TV cair, o desenho volta para os celulares.',how2:'Como faz',
-look:'Olhe para a TV',here:'Ver aqui também',ontv:'Só na TV',tvscan:'Aponte a câmera do celular para jogar',tvnone:'Quem entrar aparece aqui',tvhave:'Já tem uma sala no celular? Digite o código:',tvsound:'Aperte qualquer tecla para ligar o som',tvstart:n=>`${n} começa pelo celular`,tvone:'Falta mais uma pessoa',letters:n=>`${n} letras`,
+look:'Olhe para a TV',here:'Ver aqui também',ontv:'Só na TV',tvscan:'Aponte a câmera do celular para jogar',tvnone:'Quem entrar aparece aqui',tvhave:'Já tem uma sala no celular? Digite o código:',tvsound:'Clique ou aperte OK para ligar o som',tvmute:'TV conectada, mas sem som. Clique nela uma vez.',sureq:'Toque de novo para sair',tvstart:n=>`${n} começa pelo celular`,tvone:'Falta mais uma pessoa',letters:n=>`${n} letras`,
 reconn:'Reconectando…',waitfor:n=>`Esperando ${n} voltar`,newhost:'Agora é você quem comanda a sala',needname:'Escreva seu nome primeiro',
 cn:['Azul','Vermelho','Amarelo','Rosa','Verde','Laranja','Roxo','Céu','Marrom','Menta','Vinho','Grafite'],
 rx:['Rindo','Chocado','Fogo','Desconfiado','Amei'],pc:{1:'Preto',3:'Vermelho',4:'Laranja',5:'Amarelo',6:'Verde',12:'Azul claro',7:'Azul',8:'Roxo',9:'Rosa',10:'Marrom',11:'Bege'}},
@@ -33,7 +33,7 @@ won:n=>`won. ${n===1?'1 drawing':n+' drawings'} to keep.`,wonone:'won the game.'
 sndon:'Sound on',sndoff:'Sound off',how:'How to play',menu:'Menu',leave:'Leave the game',lang:'Language',close:'Close',
 rules:['One person starts a room. Everyone else points their camera at the QR code.','On your turn, pick a word and draw it.','The others type what they think it is. Faster answers score more, and the artist gets 25 for each one.'],
 tvline:'Show on a TV',tvon:'TV connected',tvh:'Put the drawing on a TV',tv1:'On the TV, or a computer plugged into it, open',tv2:'and type',tv3:'Everyone guessing uses their phone just to type. If the TV drops out, the drawing goes back to the phones.',how2:'How',
-look:'Eyes on the TV',here:'Show it here too',ontv:'Only on the TV',tvscan:'Point your phone’s camera here to play',tvnone:'Players show up here',tvhave:'Already have a room on a phone? Type its code:',tvsound:'Press any key to turn on the sound',tvstart:n=>`${n} starts it from their phone`,tvone:'Waiting for one more person',letters:n=>`${n} letters`,
+look:'Eyes on the TV',here:'Show it here too',ontv:'Only on the TV',tvscan:'Point your phone’s camera here to play',tvnone:'Players show up here',tvhave:'Already have a room on a phone? Type its code:',tvsound:'Click or press OK to turn on the sound',tvmute:'TV connected, but silent. Click on it once.',sureq:'Tap again to leave',tvstart:n=>`${n} starts it from their phone`,tvone:'Waiting for one more person',letters:n=>`${n} letters`,
 reconn:'Reconnecting…',waitfor:n=>`Waiting for ${n} to come back`,newhost:'You’re running the room now',needname:'Type your name first',
 cn:['Blue','Red','Yellow','Pink','Green','Orange','Purple','Sky','Brown','Mint','Wine','Graphite'],
 rx:['Laughing','Shocked','Fire','Suspicious','Love it'],pc:{1:'Black',3:'Red',4:'Orange',5:'Yellow',6:'Green',12:'Light blue',7:'Blue',8:'Purple',9:'Pink',10:'Brown',11:'Tan'}}
@@ -83,7 +83,7 @@ let isHost=false,hs=null,holdAt=0,goneAt=new Map();      // host-only authoritat
 let st=null,lastSt=null,hostSeen=0,joinedAt=0;
 let localEnd=0,lastRemSent=-1,lastTick=0;
 let myP={},guesses=[],gseq=0,myAt=0;
-let screen='home',joinMode='',tvOn=false,tvHere=ss.get('rb.here')==='1';
+let screen='home',joinMode='',tvOn=false,tvSnd=false,tvHere=ss.get('rb.here')==='1';
 /* drawing */
 const cv=$('cv'),cx=cv.getContext('2d');
 let strokes=new Map(),inkT=-1,clrFrom=0,dead=new Set();  // receiver + drawer shared view
@@ -162,8 +162,9 @@ async function enter(c,mode){
  try{history.replaceState(null,'','#r-'+c.toLowerCase())}catch(e){try{location.hash='r-'+c.toLowerCase()}catch(_){}}
  st=null;lastSt=null;hostSeen=0;joinedAt=Date.now();isHost=false;hs=null;goneAt=new Map();guesses=[];gallery=[];lastGallery=[];seenFi=-1;
  try{const k=JSON.parse(ss.get('rb.gal')||'null');if(k&&k.code===c)gallery=k.g.map(d=>({...d,items:d.items.map(([c,w,p])=>({c,w,p:dec(p)||[]}))}))}catch(e){}
+ try{const k=JSON.parse(ss.get('rb.last')||'null');if(!TV&&k&&k.code===c&&Date.now()-k.at<9e5&&validSt(k.h))lastSt=k.h}catch(e){}      // this phone's copy of the game, in case the page reloaded
  joinMode=mode==='join'?'connecting':'opening';if(TV)renderTV();else{show('join');renderJoin()}
- myP={};resetInk(-1);myP=TV?{tv:1}:{pid:me.pid,n:me.n,c:me.c,g:[]};
+ myP={};resetInk(-1);myP=TV?{tv:1,...(actx?.state==='running'?{au:1}:{})}:{pid:me.pid,n:me.n,c:me.c,g:[]};
  R.presence(myP).catch(()=>{});
  unsub=[R.onPeers(onPeers),R.on('ink',onInk),R.on('rx',onRx),R.onConnection(onConn),R.onStatus(onStatus),R.onMoved(()=>{isHost=false;hs=null;lastSt=null;setP({h:null})})];   // rejoining the bigger half of a split room: its game is the real one
  if(mode==='create'&&!TV)becomeHost(null,true);
@@ -188,7 +189,7 @@ async function leave(quiet){
  for(const d of ['dset','dmenu'])if($(d).open)$(d).close();
  if(r){try{await r.leave()}catch(e){}}
  if(quiet)return;
- ss.set('rb.host','');try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+ ss.set('rb.host','');ss.set('rb.last','');lastSt=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
  renderHome();show('home');
 }
 function shareBase(){return window.RB_BASE||location.origin+location.pathname}
@@ -200,10 +201,12 @@ function setP(patch){for(const k in patch){if(patch[k]===null)delete myP[k];else
 
 /* ---------- host election & state sync ---------- */
 function validSt(h){return h&&typeof h==='object'&&typeof h.ph==='string'&&Array.isArray(h.pl)&&Array.isArray(h.fd)&&typeof h.tn==='number'}
+const current=h=>validSt(h)&&h.ep>=(lastSt?.ep|0);                                // a brand-new empty room never replaces a game that's under way
+let remT=0;function remember(){if(!TV&&!remT)remT=setTimeout(()=>{remT=0;if(R&&st&&code)ss.set('rb.last',JSON.stringify({code,at:Date.now(),h:lastSt}))},400)}
 function onPeers(){
  if(!R)return;
  const ps=R.peers();let best=null;
- for(const p of ps){const h=p.presence?.h;if(!validSt(h))continue;
+ for(const p of ps){const h=p.presence?.h;if(!current(h))continue;
   if(!best||h.ep>best.h.ep||(h.ep===best.h.ep&&p.peer<best.peer))best={peer:p.peer,h,isMe:p.isMe}}
  if(isHost&&best&&!best.isMe){isHost=false;hs=null;setP({h:null})}
  if(best){hostSeen=Date.now();if(!isHost)setSt(best.h)}
@@ -212,7 +215,7 @@ function onPeers(){
  checkMissing();render();
 }
 function setSt(h){
- const prev=st;st=h;lastSt=h;
+ const prev=st;st=h;lastSt=h;remember();
  if(prev&&['draw','reveal'].includes(prev.ph)&&(h.tn!==prev.tn||!['draw','reveal'].includes(h.ph)))keep(prev);
  if(h.ph==='pick'&&prev&&['lobby','end'].includes(prev.ph)){if(gallery.length)lastGallery=gallery;gallery=[];saveGal()}
  if(h.ph==='lobby'&&gallery.length){lastGallery=gallery;gallery=[];saveGal()}
@@ -228,7 +231,7 @@ setInterval(()=>{
  if(isHost){hostTick();return}
  const now=Date.now();
  if(!R.connected()){hostSeen=now;joinedAt=now;return}
- if(R.peers().some(p=>validSt(p.presence?.h)))hostSeen=now;       // a quiet host is still a host
+ if(R.peers().some(p=>current(p.presence?.h)))hostSeen=now;       // a quiet host is still a host
  if(TV)return;                                                     // the TV watches, it never runs the game
  if(now-Math.max(hostSeen,joinedAt)>(lastSt?2500:1200)){
   // no host: the lowest peer label among players takes over
@@ -245,6 +248,7 @@ function becomeHost(prev,create){
  hostSync();publish();
 }
 function freeCol(want,pid){const t=new Set(hs.pl.filter(p=>p.id!==pid).map(p=>p.c));if(!t.has(want))return want;for(let i=1;i<PC.length;i++){const k=(want+i)%PC.length;if(!t.has(k))return k}return want}
+function ownName(n,pid){const t=new Set(hs.pl.filter(p=>p.id!==pid).map(p=>p.n)),i0=hs.pl.findIndex(p=>p.id===pid);if(!t.has(n)||(i0>=0&&hs.pl.findIndex(p=>p.n===n)===i0))return n;for(let i=2;;i++){const k=n.slice(0,10)+' '+i;if(!t.has(k))return k}}
 function hostSync(){
  if(!isHost||!R)return;
  const present=new Map(),now=Date.now();
@@ -253,7 +257,7 @@ function hostSync(){
  let changed=false;
  for(const [pid,pr] of present){
   let pl=hs.pl.find(x=>x.id===pid);
-  const n=clean(pr.n,12)||'?',c=Math.abs(+pr.c|0)%PC.length;
+  const n=ownName(clean(pr.n,12)||'?',pid),c=Math.abs(+pr.c|0)%PC.length;
   if(!pl){if(hs.pl.length>=12)continue;pl={id:pid,n,c:freeCol(c,pid),k:c,s:0,tp:0,g:0,a:1,q:0};
    if(Array.isArray(pr.g))for(const g of pr.g)if(Array.isArray(g)&&g[0]>pl.q)pl.q=g[0];
    hs.pl.push(pl);if(pid!==me.pid)feed('join',pid);changed=true}
@@ -531,7 +535,8 @@ function hostPid(){if(isHost)return me.pid;if(!R)return'';let best=null;for(cons
 function render(){
  if(TV){renderTV();return}
  if(!R||!st||(!R.connected()&&screen==='join'))return;
- renderNet();tvOn=R.peers().some(p=>p.presence?.tv);
+ if(!player(me.pid)&&st.pl.length>=12){joinMode='full';if(screen!=='join')show('join');renderJoin();return}
+ renderNet();tvOn=R.peers().some(p=>p.presence?.tv);tvSnd=R.peers().some(p=>p.presence?.tv&&p.presence.au);
  const ph=st.ph,target=ph==='lobby'?'room':ph==='end'?'end':'game';
  if(screen!==target){if(!$('view').hidden)closeView();show(target)}
  if(target==='room')renderRoom();else if(target==='end')renderEnd();else renderGame();
@@ -549,7 +554,7 @@ function renderRoom(){
  }
  for(const li of [...ul.children])if(!seen.has(li.dataset.id))li.remove();
  text($('settxt'),tx('setline',{...st.set,d:st.set.d??1}));$('setch').hidden=!isHost;$('setline').disabled=!isHost;
- $('last').hidden=!lastGallery.length;text($('tvtxt'),tx(tvOn?'tvon':'tvline'));$('tvhow').hidden=tvOn;$('tvline').classList.toggle('on',tvOn);
+ $('last').hidden=!lastGallery.length;text($('tvtxt'),tx(!tvOn?'tvline':tvSnd?'tvon':'tvmute'));$('tvhow').hidden=tvOn;$('tvline').classList.toggle('on',tvOn);
  const n=st.pl.filter(p=>p.a).length,b=$('start');b.disabled=!isHost||n<2;text(b,!isHost?tx('hoststarts',pname(hp)):n<2?tx('need2'):tx('start',n));
  if($('dset').open)renderSet();
 }
@@ -570,9 +575,10 @@ $('dset').onclick=e=>{
  if(k==='c'){const c=new Set(hs.set.c);if(c.has(v)){if(c.size>1)c.delete(v)}else c.add(v);hs.set.c=[...c].sort((a,b)=>a-b)}else hs.set[k]=v;
  publish();$('dset').querySelector(`[data-s="${k}"][data-v="${b.dataset.v}"]`)?.focus({preventScroll:true});
 };
-function renderMenu(){put($('dmenu'),`<div class="sh"><h2>${esc(tx('how'))}</h2><ol>${T[L].rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ol><div class="menu"><button type="button" data-m="s"><span>${esc(tx(muted?'sndoff':'sndon'))}</span><u>${esc(tx('change'))}</u></button><button type="button" data-m="l"><span>${L==='pt'?'Português':'English'}</span><u>${esc(tx('change'))}</u></button><button type="button" data-m="q">${esc(tx('leave'))}</button></div></div><button type="button" class="cta blk" data-m="x" style="width:100%">${esc(tx('close'))}</button>`)}
-$('gm').onclick=()=>{renderMenu();$('dmenu').showModal()};
-$('dmenu').onclick=e=>{const m=e.target===$('dmenu')?'x':e.target.closest('[data-m]')?.dataset.m;if(m==='s'){setMute(!muted);renderMenu()}else if(m==='l'){setLang(L==='pt'?'en':'pt');renderMenu()}else if(m==='q'){$('dmenu').close();leave()}else if(m==='x')$('dmenu').close()};
+let quitAsk=false;
+function renderMenu(){put($('dmenu'),`<div class="sh"><h2>${esc(tx('how'))}</h2><ol>${T[L].rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ol><div class="menu"><button type="button" data-m="s"><span>${esc(tx(muted?'sndoff':'sndon'))}</span><u>${esc(tx('change'))}</u></button><button type="button" data-m="l"><span>${L==='pt'?'Português':'English'}</span><u>${esc(tx('change'))}</u></button><button type="button" data-m="q">${esc(tx(quitAsk?'sureq':'leave'))}</button></div></div><button type="button" class="cta blk" data-m="x" style="width:100%">${esc(tx('close'))}</button>`)}
+$('gm').onclick=()=>{quitAsk=false;renderMenu();$('dmenu').showModal()};
+$('dmenu').onclick=e=>{const m=e.target===$('dmenu')?'x':e.target.closest('[data-m]')?.dataset.m;if(m==='s'){setMute(!muted);renderMenu()}else if(m==='l'){setLang(L==='pt'?'en':'pt');renderMenu()}else if(m==='q'){if(!quitAsk){quitAsk=true;renderMenu();return}$('dmenu').close();leave()}else if(m==='x')$('dmenu').close()};
 
 $('tvline').onclick=()=>{if(tvOn)return;$('dmenu')._h=null;put($('dmenu'),`<div class="sh"><h2>${esc(tx('tvh'))}</h2><p class="tvs">${esc(tx('tv1'))} <b>${esc(shareBase().replace(/^https?:\/\/(www\.)?/,'').replace(/(index\.html)?$/,''))}tv</b> ${esc(tx('tv2'))} <b>${esc(code)}</b></p><p>${esc(tx('tv3'))}</p></div><button type="button" class="cta blk" data-m="x" style="width:100%">${esc(tx('done'))}</button>`);$('dmenu').showModal()};
 $('tvhere').onclick=()=>{tvHere=true;ss.set('rb.here','1');render();sizeCanvas()};
@@ -656,13 +662,14 @@ function keep(h){
  const p=h.pl.find(x=>x.id===h.dr);if(gallery.some(d=>d.tn===h.tn))return;
  gallery.push({tn:h.tn,w:wordOf(h,h.w),n:p?p.n:'?',c:p?p.c:0,items});saveGal();
 }
+const champs=r=>{const t=r.filter(p=>p.s===r[0].s).map(p=>p.n);return t.length<4?t.join(' + '):t.slice(0,2).join(' + ')+` +${t.length-2}`};        // everyone tied for first
 function renderEnd(){
  const r=[...st.pl].sort((a,b)=>b.s-a.s),win=r[0];if(!win)return;
  wear(win.c);bar(pc(win.c).c);
- const tie=r.filter(p=>p.s===win.s),nm=tie.length>1&&tie.length<4?tie.map(p=>p.n).join(' + '):win.n;
- if(text($('ewho'),`${nm} ${win.s|0}`))fit($('ewho'),140,40);
+ const nm=champs(r);
+ if(text($('ewho'),`${nm} ${win.s|0}`))fit($('ewho'),140,34);
  const n=gallery.length;text($('esub'),n?tx('won',n):tx('wonone'));
- rows($('erows'),r.slice(1));
+ rows($('erows'),r.filter(p=>p.s!==win.s).length===r.length-1?r.slice(1):r);
  const key=gallery.map(d=>d.tn).join();const G=$('gal');
  if(G._k!==key+L){G._k=key+L;G.innerHTML=gallery.map((d,i)=>`<button type="button" data-i="${i}"><canvas aria-hidden="true"></canvas><span class="cap" style="${paintIn(d.c)}"><b>${esc(d.w)}</b><span>${esc(d.n)}</span></span></button>`).join('');G.querySelectorAll('canvas').forEach((c,i)=>paintItems(c,gallery[i].items,420))}
  $('again').hidden=!isHost;$('endnote').hidden=isHost;text($('endnote'),tx('againby',pname(hostPid())));$('saveall').hidden=!n;
@@ -712,11 +719,12 @@ $('saveall').onclick=()=>{const c=wall();let framed=true;try{framed=window.self!
 let actx=null,muted=ls.get('rb.mute')==='1',seenFi=-1;
 const SPK='<path d="M3 9h5l6-5v16l-6-5H3z" fill="currentColor"/>';
 function unlockAudio(){
- try{if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC()}
+ try{if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC();if(TV){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}actx.onstatechange=()=>{setP({au:actx.state==='running'?1:null});renderTV()}}}
   if(actx.state!=='running')actx.resume().catch(()=>{});
   const b=actx.createBuffer(1,1,22050),s=actx.createBufferSource();s.buffer=b;s.connect(actx.destination);s.start(0)}catch(e){}   // a silent blip lets iPhone Safari start audio from this tap
 }
-for(const ev of ['pointerdown','keydown','touchend'])addEventListener(ev,()=>{if(actx?.state!=='running')unlockAudio()},true);
+for(const ev of ['pointerdown','keydown','touchend','click'])addEventListener(ev,()=>{if(actx?.state!=='running')unlockAudio()},true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&actx&&actx.state!=='running')actx.resume().catch(()=>{})});
 function tone(f,at,dur,type,vol,to){
  const t=actx.currentTime+at,o=actx.createOscillator(),g=actx.createGain();
  o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
@@ -736,7 +744,7 @@ const SFX={
  msg:()=>tone(1500,0,.04,'sine',.035),
  pop:()=>tone(420,0,.09,'sine',.09,760)
 };
-function sfx(k){if(tvOn&&!TV&&!['mine','turn','near'].includes(k))return;if(muted||!actx||actx.state!=='running')return;try{SFX[k]()}catch(e){}}
+function sfx(k){if(tvSnd&&!TV&&!['mine','turn','near'].includes(k))return;if((muted&&!TV)||!actx||actx.state!=='running')return;try{SFX[k]()}catch(e){}}
 let yayT=0;
 function yay(w,p){const y=$('yay'),mine=player(me.pid);clearTimeout(yayT);y.style.cssText=paintIn(mine?mine.c:0);y.innerHTML=`<b class="big">${esc(w)}</b><p>+${p|0}</p>`;y.hidden=true;void y.offsetWidth;y.hidden=false;fit(y.firstChild,170,40);yayT=setTimeout(()=>y.hidden=true,1450)}
 function events(prev,h){
@@ -769,6 +777,8 @@ const tfit=(el,s,u)=>{if(text(el,s)){const px=parseFloat(getComputedStyle($('tv'
 let tvShow=0,tvShowT=0,tvRaf=0;
 function bootTV(){
  show('tv');addEventListener('keydown',e=>{if(e.target.id!=='tvcode'&&/^[a-z]$/i.test(e.key)&&!e.metaKey&&!e.ctrlKey&&(!st||st.ph==='lobby'))$('tvcode').focus();unlockAudio();setTimeout(renderTV,300)});
+ let idle=0;addEventListener('mousemove',()=>{document.body.classList.add('mouse');clearTimeout(idle);idle=setTimeout(()=>document.body.classList.remove('mouse'),2500)});
+ addEventListener('click',e=>{if(e.target.id==='tvcode')return;if(matchMedia('(hover:hover)').matches&&!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});setTimeout(renderTV,300)});unlockAudio();
  $('tvcode').addEventListener('input',()=>{const i=$('tvcode'),v=i.value.toUpperCase().replace(/[^A-Z]/g,'');i.value=v;if(v.length===4){i.value='';i.blur();if(v!==code)enter(v,'join')}});
  const c=linkCode(),had=ss.get('rb.tv');if(c&&c!==had)enter(c,'join');else if(had)enter(had,'back');else enter(newCode(),'create');
 }
@@ -780,7 +790,7 @@ function tvBands(el,pl,plus){
 function renderTV(){
  if(screen!=='tv')show('tv');if(!R)return;
  const w=innerWidth,h=innerHeight,px=Math.min(w/100,h/56.25);$('tv').style.setProperty('--px',px+'px');
- if(R.connected())ss.set('rb.tv',code);renderNet();
+ if(R.connected())ss.set('rb.tv',code);renderNet();document.body.classList.toggle('nosnd',!($('tvsnd').hidden=actx?.state==='running'));text($('tvsnd'),tx('tvsound'));
  const ph=st&&st.pl.some(p=>p.a||st.ph!=='lobby')?st.ph:'lobby';
  if(ph!=='end'){clearTimeout(tvShowT);tvShowT=0;cancelAnimationFrame(tvRaf)}
  if(ph==='lobby'){
@@ -788,7 +798,7 @@ function renderTV(){
   text($('tvscan'),tx('tvscan'));if(text($('tvbig'),code))$('tvqr').innerHTML=qrSvg(link());text($('tvor'),tx('ortype'));text($('tvurl'),shareBase().replace(/^https?:\/\/(www\.)?/,'').replace(/(index\.html)?$/,'').replace(/\/$/,''));
   const pl=st?.pl||[],n=pl.filter(p=>p.a).length;tvBands($('tvpl'),pl);$('tvnone').hidden=pl.length>0;text($('tvnone'),R.connected()?tx('tvnone'):tx('opening'));
   text($('tvfoot'),!pl.length?'':n<2?tx('tvone'):tx('tvstart',pname(hostPid())));$('tvhave').hidden=pl.length>0;text($('tvhl'),tx('tvhave'));$('tvcode').setAttribute('aria-label',tx('entercode'));
-  $('tvsnd').hidden=actx?.state==='running';text($('tvsnd'),tx('tvsound'));return;
+  return;
  }
  if(ph==='end'){tvEnd();return}
  const a=player(st.dr);wear(a?a.c:0);
@@ -812,7 +822,7 @@ function tvPaint(){const c=$('tvcv'),w=c.parentNode.clientWidth;if(w&&st&&['draw
 new ResizeObserver(()=>{if(TV)redraw()}).observe($('tvcv').parentNode);
 function tvEnd(){                                        // the winner, and the night's drawings playing back one after another
  tvLayer('end');const r=[...st.pl].sort((a,b)=>b.s-a.s),win=r[0];if(!win)return;wear(win.c);
- tfit($('tvwin'),win.n,17);text($('tvws'),String(win.s|0));tvBands($('tvel'),r.slice(1).map(p=>({...p,tp:0})),true);
+ tfit($('tvwin'),champs(r),17);text($('tvws'),String(win.s|0));tvBands($('tvel'),(r[1]?.s===win.s?r:r.slice(1)).map(p=>({...p,tp:0})),true);
  const go=i=>{if(!gallery.length||st?.ph!=='end')return;const d=gallery[i%gallery.length];text($('tvcw'),d.w);text($('tvca'),d.n);$('tvcap').style.cssText=paintIn(d.c);
   const c=$('tvgc'),q=Math.min(1400,Math.round(c.parentNode.clientWidth*Math.min(devicePixelRatio||1,2)))||900,total=d.items.reduce((a,s)=>a+s.p.length,0),dur=Math.min(3500,900+total*8),t0=performance.now();cancelAnimationFrame(tvRaf);
   if(calm())paintItems(c,d.items,q);else{const step=t=>{const f=Math.min(1,(t-t0)/dur);paintItems(c,d.items,q,Math.ceil(total*f));if(f<1)tvRaf=requestAnimationFrame(step)};step(t0)}

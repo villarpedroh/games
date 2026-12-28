@@ -199,7 +199,10 @@ dialog :focus-visible{outline-color:var(--ink)}dialog:focus{outline:0}
 .menu button{display:flex;justify-content:space-between;width:100%;min-height:56px;align-items:center;font-size:27px;font-weight:800;border-top:3px solid var(--ink)}
 
 /* TV: sized in --px, one hundredth of a 16:9 screen */
-#tv{position:fixed;inset:0;max-width:none;background:var(--c);color:var(--f);font-size:calc(var(--px)*2.3);cursor:none;--px:1vw}
+#tv{position:fixed;inset:0;max-width:none;background:var(--c);color:var(--f);font-size:calc(var(--px)*2.3);--px:1vw}
+body:not(.mouse) #tv{cursor:none}
+#tvsnd{position:absolute;z-index:9;right:calc(var(--px)*2);bottom:calc(var(--px)*2);background:#f2c230;color:#1a1a1a;font-size:calc(var(--px)*2.6);font-weight:900;cursor:pointer}
+.nosnd #tvfoot{padding-bottom:calc(var(--px)*9)!important}
 #tv>div{position:absolute;inset:0;display:flex}
 .tb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .tb li{flex:1 1 0;max-height:calc(var(--px)*11);display:flex;align-items:center;gap:calc(var(--px)*1.6);padding:0 calc(var(--px)*2.4);font-weight:900;letter-spacing:-.045em;line-height:1;font-size:min(calc(var(--px)*6.4),calc(var(--px)*38/var(--n,1)))}
@@ -300,10 +303,11 @@ dialog :focus-visible{outline-color:var(--ink)}dialog:focus{outline:0}
 
  <!-- the room's TV: games.pvillar.com/rabisco/tv -->
  <section id="tv" hidden>
+  <button id="tvsnd" type="button" hidden></button>
   <div data-l="lobby" class="tl">
    <div class="tq"><h1 id="tvscan"></h1><div id="tvqr"></div><p><span id="tvurl"></span> <span id="tvor"></span> <b id="tvbig"></b></p></div>
    <div class="tp"><ul id="tvpl" class="tb"></ul><p id="tvnone" class="big"></p><p id="tvfoot"></p>
-    <label id="tvhave"><span id="tvhl"></span><input id="tvcode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><p id="tvsnd"></p></div>
+    <label id="tvhave"><span id="tvhl"></span><input id="tvcode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></label></div>
   </div>
   <div data-l="pick" class="tk" hidden><div><p id="tvrd"></p><h2 id="tvwho" class="big"></h2><p id="tvpk"></p><b class="tvsec"></b></div><ul id="tvpr" class="tb"></ul></div>
   <div data-l="draw" class="tg" hidden>
@@ -325,6 +329,6 @@ dialog :focus-visible{outline-color:var(--ink)}dialog:focus{outline:0}
 <script src="vendor/qrcode.min.js?v=20261221d"></script>
 <script src="words.js?v=20261221d"></script>
 <script src="net.js?v=20261221d"></script>
-<script src="app.js?v=20261221d"></script>
+<script src="app.js?v=20261228a"></script>
 </body>
 </html>
