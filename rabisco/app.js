@@ -15,7 +15,7 @@ won:n=>`ganhou. ${n===1?'1 desenho':n+' desenhos'} para guardar.`,wonone:'ganhou
 sndon:'Som ligado',sndoff:'Som desligado',how:'Como se joga',menu:'Menu',leave:'Sair do jogo',lang:'Idioma',close:'Fechar',
 rules:['Uma pessoa cria a sala. O resto aponta a câmera para o QR code.','Na sua vez, escolha uma palavra e desenhe.','Os outros digitam o que acham que é. Quem acerta antes ganha mais pontos, e quem desenha ganha 25 por acerto.'],
 tvline:'Mostrar na TV',tvon:'TV conectada',tvh:'O desenho vai para a TV',tv1:'Na TV, ou num computador ligado nela, abra',tv2:'e digite',tv3:'Quem adivinha usa o celular só para digitar. Se a TV cair, o desenho volta para os celulares.',how2:'Como faz',
-look:'Olhe para a TV',here:'Ver aqui também',ontv:'Só na TV',tvscan:'Aponte a câmera do celular para jogar',tvnone:'Quem entrar aparece aqui',tvhave:'Já tem uma sala no celular? Digite o código:',tvsound:'Clique ou aperte OK para ligar o som',tvmute:'TV conectada, mas sem som. Clique nela uma vez.',sureq:'Toque de novo para sair',tvstart:n=>`${n} começa pelo celular`,tvone:'Falta mais uma pessoa',letters:n=>`${n} letras`,
+look:'Olhe para a TV',here:'Ver aqui também',ontv:'Só na TV',tvscan:'Aponte a câmera do celular para jogar',tvnone:'Quem entrar aparece aqui',tvhave:'Já tem uma sala no celular? Digite o código:',tvsound:'Clique ou aperte OK para ligar o som',tvmute:'TV conectada, mas sem som. Clique nela uma vez.',sureq:'Toque de novo para sair',music:'Música na TV',on:'Ligada',off:'Desligada',tvstart:n=>`${n} começa pelo celular`,tvone:'Falta mais uma pessoa',letters:n=>`${n} letras`,
 reconn:'Reconectando…',waitfor:n=>`Esperando ${n} voltar`,newhost:'Agora é você quem comanda a sala',needname:'Escreva seu nome primeiro',
 cn:['Azul','Vermelho','Amarelo','Rosa','Verde','Laranja','Roxo','Céu','Marrom','Menta','Vinho','Grafite'],
 rx:['Rindo','Chocado','Fogo','Desconfiado','Amei'],pc:{1:'Preto',3:'Vermelho',4:'Laranja',5:'Amarelo',6:'Verde',12:'Azul claro',7:'Azul',8:'Roxo',9:'Rosa',10:'Marrom',11:'Bege'}},
@@ -33,7 +33,7 @@ won:n=>`won. ${n===1?'1 drawing':n+' drawings'} to keep.`,wonone:'won the game.'
 sndon:'Sound on',sndoff:'Sound off',how:'How to play',menu:'Menu',leave:'Leave the game',lang:'Language',close:'Close',
 rules:['One person starts a room. Everyone else points their camera at the QR code.','On your turn, pick a word and draw it.','The others type what they think it is. Faster answers score more, and the artist gets 25 for each one.'],
 tvline:'Show on a TV',tvon:'TV connected',tvh:'Put the drawing on a TV',tv1:'On the TV, or a computer plugged into it, open',tv2:'and type',tv3:'Everyone guessing uses their phone just to type. If the TV drops out, the drawing goes back to the phones.',how2:'How',
-look:'Eyes on the TV',here:'Show it here too',ontv:'Only on the TV',tvscan:'Point your phone’s camera here to play',tvnone:'Players show up here',tvhave:'Already have a room on a phone? Type its code:',tvsound:'Click or press OK to turn on the sound',tvmute:'TV connected, but silent. Click on it once.',sureq:'Tap again to leave',tvstart:n=>`${n} starts it from their phone`,tvone:'Waiting for one more person',letters:n=>`${n} letters`,
+look:'Eyes on the TV',here:'Show it here too',ontv:'Only on the TV',tvscan:'Point your phone’s camera here to play',tvnone:'Players show up here',tvhave:'Already have a room on a phone? Type its code:',tvsound:'Click or press OK to turn on the sound',tvmute:'TV connected, but silent. Click on it once.',sureq:'Tap again to leave',music:'Music on the TV',on:'On',off:'Off',tvstart:n=>`${n} starts it from their phone`,tvone:'Waiting for one more person',letters:n=>`${n} letters`,
 reconn:'Reconnecting…',waitfor:n=>`Waiting for ${n} to come back`,newhost:'You’re running the room now',needname:'Type your name first',
 cn:['Blue','Red','Yellow','Pink','Green','Orange','Purple','Sky','Brown','Mint','Wine','Graphite'],
 rx:['Laughing','Shocked','Fire','Suspicious','Love it'],pc:{1:'Black',3:'Red',4:'Orange',5:'Yellow',6:'Green',12:'Light blue',7:'Blue',8:'Purple',9:'Pink',10:'Brown',11:'Tan'}}
@@ -566,7 +566,7 @@ $('plist').onclick=e=>{
 /* settings and menu sheets */
 function renderSet(){
  const s=st.set,g=(k,vals,cur,lab)=>`<div><p class="lab w9">${esc(lab)}</p><div class="seg">${vals.map(([v,t])=>`<button type="button" data-s="${k}" data-v="${v}" aria-pressed="${Array.isArray(cur)?cur.includes(v):cur===v}">${esc(t)}</button>`).join('')}</div></div>`;
- put($('dset'),`<div class="sh"><h2>${esc(tx('settings'))}</h2>`+g('r',[1,2,3,4,5].map(v=>[v,v]),s.r,tx('rounds'))+g('t',[45,60,80,100,120].map(v=>[v,v]),s.t,tx('time'))+g('w',[['pt','Português'],['en','English']],s.w,tx('words'))+g('d',T[L].d.map((t,i)=>[i,t]),s.d??1,tx('diff'))+g('c',CATS.map((c,i)=>[i,L==='pt'?c[0]:c[1]]),s.c,tx('cats'))+`</div><button type="button" class="cta blk" data-x style="width:100%">${esc(tx('done'))}</button>`);
+ put($('dset'),`<div class="sh"><h2>${esc(tx('settings'))}</h2>`+g('r',[1,2,3,4,5].map(v=>[v,v]),s.r,tx('rounds'))+g('t',[45,60,80,100,120].map(v=>[v,v]),s.t,tx('time'))+g('w',[['pt','Português'],['en','English']],s.w,tx('words'))+g('d',T[L].d.map((t,i)=>[i,t]),s.d??1,tx('diff'))+g('m',[[1,tx('on')],[0,tx('off')]],s.m??1,tx('music'))+g('c',CATS.map((c,i)=>[i,L==='pt'?c[0]:c[1]]),s.c,tx('cats'))+`</div><button type="button" class="cta blk" data-x style="width:100%">${esc(tx('done'))}</button>`);
 }
 $('setline').onclick=()=>{if(!isHost)return;renderSet();$('dset').showModal()};
 $('dset').onclick=e=>{
@@ -576,9 +576,9 @@ $('dset').onclick=e=>{
  publish();$('dset').querySelector(`[data-s="${k}"][data-v="${b.dataset.v}"]`)?.focus({preventScroll:true});
 };
 let quitAsk=false;
-function renderMenu(){put($('dmenu'),`<div class="sh"><h2>${esc(tx('how'))}</h2><ol>${T[L].rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ol><div class="menu"><button type="button" data-m="s"><span>${esc(tx(muted?'sndoff':'sndon'))}</span><u>${esc(tx('change'))}</u></button><button type="button" data-m="l"><span>${L==='pt'?'Português':'English'}</span><u>${esc(tx('change'))}</u></button><button type="button" data-m="q">${esc(tx(quitAsk?'sureq':'leave'))}</button></div></div><button type="button" class="cta blk" data-m="x" style="width:100%">${esc(tx('close'))}</button>`)}
+function renderMenu(){put($('dmenu'),`<div class="sh"><h2>${esc(tx('how'))}</h2><ol>${T[L].rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ol><div class="menu"><button type="button" data-m="s"><span>${esc(tx(muted?'sndoff':'sndon'))}</span><u>${esc(tx('change'))}</u></button><button type="button" data-m="l"><span>${L==='pt'?'Português':'English'}</span><u>${esc(tx('change'))}</u></button>${isHost&&tvOn?`<button type="button" data-m="t"><span>${esc(tx('music'))}: ${esc(tx(hs.set.m===0?'off':'on').toLowerCase())}</span><u>${esc(tx('change'))}</u></button>`:''}<button type="button" data-m="q">${esc(tx(quitAsk?'sureq':'leave'))}</button></div></div><button type="button" class="cta blk" data-m="x" style="width:100%">${esc(tx('close'))}</button>`)}
 $('gm').onclick=()=>{quitAsk=false;renderMenu();$('dmenu').showModal()};
-$('dmenu').onclick=e=>{const m=e.target===$('dmenu')?'x':e.target.closest('[data-m]')?.dataset.m;if(m==='s'){setMute(!muted);renderMenu()}else if(m==='l'){setLang(L==='pt'?'en':'pt');renderMenu()}else if(m==='q'){if(!quitAsk){quitAsk=true;renderMenu();return}$('dmenu').close();leave()}else if(m==='x')$('dmenu').close()};
+$('dmenu').onclick=e=>{const m=e.target===$('dmenu')?'x':e.target.closest('[data-m]')?.dataset.m;if(m==='s'){setMute(!muted);renderMenu()}else if(m==='l'){setLang(L==='pt'?'en':'pt');renderMenu()}else if(m==='t'&&isHost){hs.set.m=hs.set.m===0?1:0;publish();renderMenu()}else if(m==='q'){if(!quitAsk){quitAsk=true;renderMenu();return}$('dmenu').close();leave()}else if(m==='x')$('dmenu').close()};
 
 $('tvline').onclick=()=>{if(tvOn)return;$('dmenu')._h=null;put($('dmenu'),`<div class="sh"><h2>${esc(tx('tvh'))}</h2><p class="tvs">${esc(tx('tv1'))} <b>${esc(shareBase().replace(/^https?:\/\/(www\.)?/,'').replace(/(index\.html)?$/,''))}tv</b> ${esc(tx('tv2'))} <b>${esc(code)}</b></p><p>${esc(tx('tv3'))}</p></div><button type="button" class="cta blk" data-m="x" style="width:100%">${esc(tx('done'))}</button>`);$('dmenu').showModal()};
 $('tvhere').onclick=()=>{tvHere=true;ss.set('rb.here','1');render();sizeCanvas()};
@@ -719,7 +719,7 @@ $('saveall').onclick=()=>{const c=wall();let framed=true;try{framed=window.self!
 let actx=null,muted=ls.get('rb.mute')==='1',seenFi=-1;
 const SPK='<path d="M3 9h5l6-5v16l-6-5H3z" fill="currentColor"/>';
 function unlockAudio(){
- try{if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC();if(TV){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}actx.onstatechange=()=>{setP({au:actx.state==='running'?1:null});renderTV()}}}
+ try{if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC();if(TV){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}actx.onstatechange=()=>{setP({au:actx.state==='running'?1:null});tvMusic();renderTV()};tvAudio()}}
   if(actx.state!=='running')actx.resume().catch(()=>{});
   const b=actx.createBuffer(1,1,22050),s=actx.createBufferSource();s.buffer=b;s.connect(actx.destination);s.start(0)}catch(e){}   // a silent blip lets iPhone Safari start audio from this tap
 }
@@ -744,7 +744,25 @@ const SFX={
  msg:()=>tone(1500,0,.04,'sine',.035),
  pop:()=>tone(420,0,.09,'sine',.09,760)
 };
-function sfx(k){if(tvSnd&&!TV&&!['mine','turn','near'].includes(k))return;if((muted&&!TV)||!actx||actx.state!=='running')return;try{SFX[k]()}catch(e){}}
+/* ---------- the TV's music: an original bossa, files in som/, made by som/music.py ---------- */
+const TUNE={lobby:'sala',pick:'escolha',draw:'desenho',reveal:'resposta',end:'fim'},buf={};let tune=null,tuneK='',bus=null;
+function tvAudio(){
+ bus=actx.createGain();bus.connect(actx.destination);
+ (async()=>{for(const f of Object.values(TUNE)){
+  for(let i=0;i<3&&!buf[f];i++)try{const b=await (await fetch(`som/${f}.mp3?v=1`)).arrayBuffer();buf[f]=await new Promise((y,n)=>actx.decodeAudioData(b,y,n))}catch(e){await new Promise(y=>setTimeout(y,1500))}
+  tvMusic()}})();
+}
+const glide=(g,v,t)=>{const n=actx.currentTime;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.linearRampToValueAtTime(v,n+t)};
+function tvMusic(){
+ if(!TV||!bus||actx.state!=='running')return;
+ const ph=!st||!st.pl.some(p=>p.a||st.ph!=='lobby')?'lobby':st.ph,f=st?.set.m===0?'':TUNE[ph]||'',k=f&&f+(ph==='reveal'?st.tn:'');if(f&&!buf[f]||k===tuneK)return;
+ tuneK=k;if(tune){glide(tune.g,0,.5);tune.s.stop(actx.currentTime+.6)}tune=null;if(!f)return;
+ const s=actx.createBufferSource(),g=actx.createGain(),at=actx.currentTime+.05,once=ph==='reveal';s.buffer=buf[f];s.connect(g);g.connect(bus);
+ if(once){g.gain.value=.85;s.start(at)}else{s.loop=true;s.loopStart=.25;s.loopEnd=buf[f].duration-.25;g.gain.value=0;s.start(at,.25);glide(g,.8,.6)}
+ tune={s,g};
+}
+function sfx(k){if(TV&&tuneK&&['up','end','go'].includes(k))return;       // the music already marks these moments
+ if(tvSnd&&!TV&&!['mine','turn','near'].includes(k))return;if((muted&&!TV)||!actx||actx.state!=='running')return;try{SFX[k]()}catch(e){}}
 let yayT=0;
 function yay(w,p){const y=$('yay'),mine=player(me.pid);clearTimeout(yayT);y.style.cssText=paintIn(mine?mine.c:0);y.innerHTML=`<b class="big">${esc(w)}</b><p>+${p|0}</p>`;y.hidden=true;void y.offsetWidth;y.hidden=false;fit(y.firstChild,170,40);yayT=setTimeout(()=>y.hidden=true,1450)}
 function events(prev,h){
@@ -790,7 +808,7 @@ function tvBands(el,pl,plus){
 function renderTV(){
  if(screen!=='tv')show('tv');if(!R)return;
  const w=innerWidth,h=innerHeight,px=Math.min(w/100,h/56.25);$('tv').style.setProperty('--px',px+'px');
- if(R.connected())ss.set('rb.tv',code);renderNet();document.body.classList.toggle('nosnd',!($('tvsnd').hidden=actx?.state==='running'));text($('tvsnd'),tx('tvsound'));
+ if(R.connected())ss.set('rb.tv',code);renderNet();document.body.classList.toggle('nosnd',!($('tvsnd').hidden=actx?.state==='running'));text($('tvsnd'),tx('tvsound'));tvMusic();
  const ph=st&&st.pl.some(p=>p.a||st.ph!=='lobby')?st.ph:'lobby';
  if(ph!=='end'){clearTimeout(tvShowT);tvShowT=0;cancelAnimationFrame(tvRaf)}
  if(ph==='lobby'){

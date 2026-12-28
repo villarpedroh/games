@@ -484,7 +484,7 @@ $('plist').onclick=e=>{
 };
 function renderSet(){
  const s=st.set,g=(k,vals,now,lab)=>`<div><p class="lab w9">${esc(lab)}</p><div class="seg">${vals.map(([v,t])=>`<button type="button" data-s="${k}" data-v="${v}" aria-pressed="${Array.isArray(now)?now.includes(v):now===v}">${esc(t)}</button>`).join('')}</div></div>`;
- put($('dset'),`<div class="sh"><h2>${esc(tx('settings'))}</h2>`+g('r',[2,3,4,5,6,8].map(v=>[v,v]),s.r,tx('rounds'))+g('l',[1,2,3].map(v=>[v,v]),s.l,tx('laps'))+g('w',[['pt','Português'],['en','English']],s.w,tx('words'))+g('d',T[L].d.map((t,i)=>[i,t]),s.d,tx('diff'))+g('h',[[1,tx('yes')],[0,tx('no')]],s.h,tx('hint'))+g('c',CATS.map((c,i)=>[i,L==='pt'?c[0]:c[1]]),s.c,tx('cats'))+`</div><button type="button" class="cta blk" data-x style="width:100%">${esc(tx('done'))}</button>`);
+ put($('dset'),`<div class="sh"><h2>${esc(tx('settings'))}</h2>`+g('r',[2,3,4,5,6,8].map(v=>[v,v]),s.r,tx('rounds'))+g('l',[1,2,3].map(v=>[v,v]),s.l,tx('laps'))+g('w',[['pt','Português'],['en','English']],s.w,tx('words'))+g('d',T[L].d.map((t,i)=>[i,t]),s.d,tx('diff'))+g('h',[[1,tx('yes')],[0,tx('no')]],s.h,tx('hint'))+g('m',[[1,tx('on')],[0,tx('off')]],s.m??1,tx('music'))+g('c',CATS.map((c,i)=>[i,L==='pt'?c[0]:c[1]]),s.c,tx('cats'))+`</div><button type="button" class="cta blk" data-x style="width:100%">${esc(tx('done'))}</button>`);
 }
 $('setline').onclick=()=>{if(!isHost)return;renderSet();$('dset').showModal()};
 $('dset').onclick=e=>{
