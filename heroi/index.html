@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Crie seu herói</title>
-<meta name="description" content="Conte quem você é no Avesso do Rio.">
+<meta name="description" content="Coeee galera, to fazendo uma campanha rpg ai pra gente. Botem as informações dos personagens de vocês!">
+<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://games.pvillar.com/heroi/">
+<meta property="og:title" content="Quem é você no Avesso?">
+<meta property="og:description" content="Coeee galera, to fazendo uma campanha rpg ai pra gente. Botem as informações dos personagens de vocês!">
+<meta property="og:image" content="https://games.pvillar.com/heroi/galera-link.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ff5a2b">
 <link rel="preload" href="../tracoeiro/londrina-900.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -17,7 +23,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-app
 h1,h2{font-family:Londrina,Impact,sans-serif;font-weight:900;line-height:1;margin:0}
 h1{font-size:clamp(46px,13vw,76px)}h2{font-size:36px;margin:44px 0 4px}
 header{background:var(--hot);color:var(--k);padding-top:calc(24px + var(--st))}
-header p{margin:10px 0 0;font-size:18px;max-width:34em}
+header p{margin:10px 0 18px;font-size:20px;line-height:1.4;font-weight:600;max-width:30em}
+#poster{display:block;width:100%;max-width:620px;height:auto;margin:0 auto 22px}
+@media(min-width:621px){#poster{border:5px solid var(--k);border-radius:18px}}
+@media(max-width:620px){header{padding-top:var(--st)!important}}
 .fig{display:block;height:300px;width:100%;margin-top:6px}
 #troca{display:block;width:100%;border:0;padding:0;margin:26px 0 0;background:var(--hot);border-radius:16px;overflow:hidden;cursor:pointer;color:var(--k);font:700 16px/1.3 system-ui,sans-serif}#troca .fig{height:220px;margin:8px 0 0}#troca span{display:block;background:var(--k);color:#fff6ec;padding:12px}
 .wave{display:block;width:100%;height:44px}
@@ -47,9 +56,9 @@ form{padding-bottom:calc(60px + var(--sb))}
 </style>
 </head>
 <body>
-<header><div class="in"><h1>Quem é você no Avesso?</h1>
-<p>O Rio tem um lado escondido, o Avesso, movido por promessas que ninguém cumpriu. Lá, a sua aparência verdadeira aparece. Escreva como você é, e o jogo desenha.</p></div>
-<svg class="fig" viewBox="0 0 400 300" aria-hidden="true"></svg>
+<header><picture><source type="image/webp" srcset="galera-800.webp 800w, galera-1400.webp 1400w" sizes="(max-width:620px) 100vw, 620px"><img id="poster" src="galera-800.webp" width="800" height="1000" fetchpriority="high" alt="A galera toda em Copacabana na noite de Réveillon, com o Rio de cabeça para baixo no céu e os vilões atrás"></picture>
+<div class="in"><h1>Quem é você no Avesso?</h1>
+<p>Coeee galera, to fazendo uma campanha rpg ai pra gente. Botem as informações dos personagens de vocês!</p></div>
 <svg class="wave" aria-hidden="true"><defs><pattern id="w" width="120" height="44" patternUnits="userSpaceOnUse"><rect width="120" height="44" fill="#fff"/><path d="M0 10C20-8 40-8 60 10S100 28 120 10V26C100 44 80 44 60 26S20 8 0 26Z" fill="#17130f"/></pattern></defs><rect width="100%" height="44" fill="url(#w)"/></svg></header>
 
 <main class="in">
