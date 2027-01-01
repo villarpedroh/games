@@ -8,7 +8,7 @@ export function rolar(r, txt, crit) { // '2d6' -> {t, ds}
   const ds = []; if (txt) for (const p of txt.split('+')) { const [n, f] = p.split('d').map(Number); for (let i = 0; i < n * (crit ? 2 : 1); i++) ds.push([d(r, f), f]); }
   return { t: ds.reduce((a, x) => a + x[0], 0), ds: ds.map(x => x[0]) };
 }
-const ev = (b, e) => { b.ev.push({ n: ++b.seq, ...e }); };
+const ev = (b, e) => { b.ev.push({ ...e, i: ++b.seq }); };
 const bloqueado = (b, x, y) => x < 0 || y < (b.mar || 0) || x >= b.w || y >= b.h || b.bloq.some(q => q[0] === x && q[1] === y);
 const quem = (b, x, y) => Object.values(b.seres).find(s => s.x === x && s.y === y && !s.fugiu && (s.pv > 0 || s.lado === 'heroi'));
 export function visao(b, a, c) { // linha reta: só parede atrapalha
