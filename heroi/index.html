@@ -67,23 +67,23 @@ form{padding-bottom:calc(60px + var(--sb))}
 <fieldset><legend>Você vai jogar?</legend><div class="opts two" id="jogar"></div></fieldset>
 
 <h2>Seu visual</h2><p class="sub">A história se passa no Rio de hoje, com magia escondida pela cidade. Pode ser você de verdade, você melhorado ou você completamente diferente.</p>
-<label class="q" for="look">Como você é no Avesso?</label><p class="h">Cabelo, barba, pele, óculos, roupa, cores, acessórios, cicatriz, asa, o que quiser.</p>
+<label class="q" for="look">Como você é no Avesso?</label><p class="h">Cabelo, barba, pele, óculos, roupa, cores e acessórios. Pode ter asas, chifres ou o que quiser.</p>
 <textarea id="look" name="look" maxlength="4000"></textarea><p class="err" id="e-look" hidden>Conte pelo menos um pouco do seu visual.</p>
-<label class="q" for="fixo">O que não pode mudar em você?</label><p class="h">Aquilo que, se tirar, não é mais você.</p>
+<label class="q" for="fixo">O que não pode mudar em você?</label><p class="h">Algo que sempre faz parte de você, como os óculos ou o sorriso.</p>
 <textarea class="s" id="fixo" name="fixo" maxlength="1500"></textarea>
 <label class="q" for="companhia">O que ou quem anda com você?</label><p class="h">Um objeto, um bicho, um instrumento.</p>
 <textarea class="s" id="companhia" name="companhia" maxlength="1500"></textarea>
 <fieldset><legend>Raça</legend><div class="opts" id="raca"></div></fieldset>
-<fieldset><legend>Classe</legend><p class="h">É o que você faz numa briga e fora dela. Se duas pessoas escolherem a mesma, o Mestre sugere uma parecida.</p><div class="opts" id="classe"></div></fieldset>
+<fieldset><legend>Classe</legend><p class="h">É o que o seu herói sabe fazer, em lutas e fora delas. Se duas pessoas escolherem a mesma, o Mestre sugere uma parecida.</p><div class="opts" id="classe"></div></fieldset>
 
-<h2>Sua história</h2><p class="sub">Pode misturar a sua vida com mentira. Quanto mais específico, melhor o jogo.</p>
+<h2>Sua história</h2><p class="sub">Pode misturar fatos da sua vida com invenção. Quanto mais detalhes, melhor fica o jogo.</p>
 <label class="q" for="historia">Quem é você e como chegou até aqui?</label><p class="h">Pode ter nascido em outro mundo ou em outra época, mas conte como veio parar no Rio.</p>
 <textarea id="historia" name="historia" maxlength="8000" style="min-height:180px"></textarea><p class="err" id="e-historia" hidden>Escreva pelo menos uma frase da sua história.</p>
 <label class="q" for="frase">Uma frase que você vive falando</label>
 <input type="text" id="frase" name="frase" maxlength="300">
 <label class="q" for="quer">O que você mais quer?</label><textarea class="s" id="quer" name="quer" maxlength="1500"></textarea>
-<label class="q" for="medo">Do que você tem medo ou vive fugindo?</label><textarea class="s" id="medo" name="medo" maxlength="1500"></textarea>
-<label class="q" for="promessa">Uma promessa que você nunca cumpriu</label><p class="h">Vale "vamos marcar". No Avesso, isso tem poder.</p>
+<label class="q" for="medo">Do que você tem medo, ou o que você evita?</label><textarea class="s" id="medo" name="medo" maxlength="1500"></textarea>
+<label class="q" for="promessa">Uma promessa que você nunca cumpriu</label><p class="h">Pode ser um "vamos marcar" que nunca aconteceu. No Avesso, promessas têm poder.</p>
 <textarea class="s" id="promessa" name="promessa" maxlength="1500"></textarea>
 
 <div class="lock"><label class="q" for="segredo">Um segredo só para o Mestre</label><p class="h">O Mestre é uma IA e pode usar isso na história quando você menos esperar. O Villar é dono do site, então não conte nada que ele não possa saber.</p>
@@ -105,8 +105,8 @@ form{padding-bottom:calc(60px + var(--sb))}
 const URL_='https://tvynuhbqsxbhtewusepu.supabase.co/rest/v1/rpc/enviar_heroi',KEY='sb_publishable__VsWNjb65cqdyxYUKIa7rw_Djm6WdUC',LS='avesso.heroi';
 const O={
 jogar:[['sim','Quero jogar'],['talvez','Talvez'],['aparecer','Só quero aparecer','Você vira personagem da história']],
-raca:[['mestre','O Mestre escolhe','Pelo que você escreveu'],['humano','Humano','Se adapta a qualquer coisa'],['elfo','Elfo','Não dorme direito há 200 anos'],['anao','Anão','Sabe o que está enterrado na cidade'],['halfling','Halfling','Pequeno e com sorte demais'],['tiefling','Tiefling','Alguém da família fez um pacto']],
-classe:[['mestre','O Mestre escolhe','Pelo que você escreveu'],['barbaro','Bárbaro','Apanha, fica com raiva, bate mais'],['guerreiro','Guerreiro','Bom com qualquer arma'],['paladino','Paladino','Protege os outros por juramento'],['monge','Monge','Rápido, luta com o corpo'],['ladino','Ladino','Some, rouba e acerta uma vez só'],['patrulheiro','Patrulheiro','Rastreia e acerta de longe'],['bardo','Bardo','Resolve na conversa e na música'],['clerigo','Clérigo','Cura, com alguém forte por trás'],['druida','Druida','Natureza e forma de bicho'],['mago','Mago','Muitos feitiços e um plano'],['feiticeiro','Feiticeiro','Magia no sangue, às vezes sem controle'],['bruxo','Bruxo','Poder emprestado, com cobrança']],
+raca:[['mestre','O Mestre escolhe','Pelo que você escreveu'],['humano','Humano','Se adapta a qualquer coisa'],['elfo','Elfo','Não dorme direito há 200 anos'],['anao','Anão','Sabe o que está enterrado na cidade'],['halfling','Halfling','Pequeno e com muita sorte'],['tiefling','Tiefling','Alguém da família fez um pacto']],
+classe:[['mestre','O Mestre escolhe','Pelo que você escreveu'],['barbaro','Bárbaro','Forte e resistente, luta com fúria'],['guerreiro','Guerreiro','Treinado em armas e armadura'],['paladino','Paladino','Protege os outros e cura um pouco'],['monge','Monge','Rápido, luta com o próprio corpo'],['ladino','Ladino','Furtivo, esperto e preciso'],['patrulheiro','Patrulheiro','Explora, rastreia e atira de longe'],['bardo','Bardo','Faz magia com música e palavras'],['clerigo','Clérigo','Cura e protege com poder divino'],['druida','Druida','Usa a natureza e vira animais'],['mago','Mago','Estudou magia e conhece muitos feitiços'],['feiticeiro','Feiticeiro','Nasceu com magia, às vezes sem controle'],['bruxo','Bruxo','Recebe poder de uma entidade, e paga por isso']],
 fotos:[['sim','Pode usar'],['nao','Não, só o texto']]};
 const $=i=>document.getElementById(i),f=$('f'),T=['nome','heroi','look','fixo','companhia','historia','frase','quer','medo','promessa','segredo','nao'];
 for(const k in O)$(k).innerHTML=O[k].map(([v,n,d],i)=>`<label class="o"><input type="radio" name="${k}" value="${v}" id="${k}-${v}"${i===0&&k!=='fotos'?' checked':''}><span><b>${n}</b>${d?`<small>${d}</small>`:''}</span></label>`).join('');

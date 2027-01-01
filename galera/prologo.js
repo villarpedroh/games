@@ -1,6 +1,6 @@
 // Prólogo: o que é O Avesso, contado pelo Mestre. Fica por cima de qualquer tela, e dá para pular.
 import { el, folha, IC } from './luta.js';
-import { som, acorda, ligado, alterna } from './som.js';
+import { som, acorda, ligado, alterna, musica, abaixa } from './som.js';
 const PAG = [
   ['O Rio tem um lado de dentro e um lado do avesso.', 'agua'],
   ['Toda vez que alguém aqui diz “vamos marcar!” e não marca, sobra um restinho de magia. Um “aparece lá em casa”. Um “te ligo amanhã”. Ninguém percebe. Mas ela vai pra algum lugar.', 'luz'],
@@ -22,18 +22,18 @@ export function prologo(depois = () => {}) {
     if (morto) return; if (k >= PAG.length) return fim(true); n = k; clearTimeout(espera); cancelAnimationFrame(raf); cheio = falando = false; T.dataset.p = k + 1; [...pts.children].forEach((p, i) => p.classList.toggle('on', i <= k));
     const f = el('div', 'pq'); f.style.backgroundImage = `url(img/prologo_${k + 1}.webp)`; const v = [...fo.children]; fo.append(f); setTimeout(() => v.forEach(x => x.remove()), 1100); bg.style.backgroundImage = f.style.backgroundImage;
     tx.replaceChildren(); let soma = 0; pal = PAG[k][0].split(' ').map(w => { const s = el('span', '', w); tx.append(s, ' '); const a = soma; soma += w.length + 1 + (/[.!?]”?$/.test(w) ? 8 : /[,:]$/.test(w) ? 3 : 0); return [s, a]; }); pal.forEach(p => p[1] /= soma); vai.textContent = k === PAG.length - 1 ? 'Vamos' : 'Continuar'; som(PAG[k][1]);
-    const fala = () => { if (morto || n !== k) return; t0 = performance.now(); raf = requestAnimationFrame(anda); if (!ligado()) return; voz.src = `voz/prologo_${k + 1}.mp3`; voz.play().then(() => { falando = true; }).catch(() => { falando = false; }); }; espera = setTimeout(fala, k ? 750 : 900);
+    const fala = () => { if (morto || n !== k) return; t0 = performance.now(); raf = requestAnimationFrame(anda); if (!ligado()) return; voz.src = `voz/prologo_${k + 1}.mp3`; voz.play().then(() => { falando = true; abaixa(true); }).catch(() => { falando = false; }); }; espera = setTimeout(fala, k ? 750 : 900);
   }
   function anda() { if (morto) return; const d = falando && voz.duration ? voz.currentTime / (voz.duration - .5) : (performance.now() - t0) / (PAG[n][0].length * 62); for (const [s, a] of pal) if (a <= d) s.classList.add('on'); if (d >= 1) return mostra(); raf = requestAnimationFrame(anda); }
   const mostra = () => { cheio = true; cancelAnimationFrame(raf); pal.forEach(p => p[0].classList.add('on')); };
-  voz.onended = () => { if (!falando || morto) return; falando = false; mostra(); if (n < PAG.length - 1) { const k = n; espera = setTimeout(() => n === k && pagina(k + 1), 1300); } };
-  const calaBoca = () => { falando = false; voz.pause(); };
+  voz.onended = () => { if (!falando || morto) return; falando = false; abaixa(false); mostra(); if (n < PAG.length - 1) { const k = n; espera = setTimeout(() => n === k && pagina(k + 1), 1300); } };
+  const calaBoca = () => { falando = false; abaixa(false); voz.pause(); };
   const avanca = () => { if (!cheio) return mostra(); calaBoca(); som('toque'); pagina(n + 1); };
-  function fim(tudo) { if (morto) return; morto = true; clearTimeout(espera); cancelAnimationFrame(raf); calaBoca(); removeEventListener('keydown', tecla, true); document.removeEventListener('visibilitychange', some); try { localStorage.setItem('fudeu.prologo', 'sim'); } catch { /* ok */ } T.classList.add('foi'); setTimeout(() => T.remove(), parado ? 0 : 450); if (tudo) som('luz'); depois(); }
+  function fim(tudo) { if (morto) return; morto = true; clearTimeout(espera); cancelAnimationFrame(raf); calaBoca(); removeEventListener('keydown', tecla, true); document.removeEventListener('visibilitychange', some); try { localStorage.setItem('fudeu.prologo', 'sim'); } catch { /* ok */ } T.classList.add('foi'); musica(null); setTimeout(() => T.remove(), parado ? 0 : 450); if (tudo) som('luz'); depois(); }
   const tecla = e => { if (e.key === 'Escape') { e.stopPropagation(); fim(); } else if ((e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); e.stopPropagation(); avanca(); } };
   const some = () => { if (document.hidden) { if (falando) voz.pause(); } else if (falando) voz.play().catch(() => {}); };
   addEventListener('keydown', tecla, true); document.addEventListener('visibilitychange', some); document.activeElement?.blur();
-  T.onclick = e => { if (!e.target.closest('button')) avanca(); }; vai.onclick = () => { mostra(); avanca(); }; pular.onclick = () => fim(); mudo.onclick = () => { if (!alterna()) { t0 = performance.now() - (voz.duration ? voz.currentTime / voz.duration : 0) * PAG[n][0].length * 62; calaBoca(); } icone(); }; icone(); pagina(0);
+  T.onclick = e => { if (!e.target.closest('button')) avanca(); }; vai.onclick = () => { mostra(); avanca(); }; pular.onclick = () => fim(); mudo.onclick = () => { if (!alterna()) { t0 = performance.now() - (voz.duration ? voz.currentTime / voz.duration : 0) * PAG[n][0].length * 62; calaBoca(); } icone(); }; icone(); musica('tema'); pagina(0);
 }
 export function sobreAvesso() { folha((d, f) => { const h = el('h2', '', 'O que é O Avesso?'); h.style.fontSize = '38px'; d.append(h); const l = el('ul', 'ls sob'); for (const [a, b] of [
   ['O mesmo Rio, do outro lado', 'As mesmas ruas e a mesma praia, mas feitas de magia. Quase ninguém sabe que existe.'],

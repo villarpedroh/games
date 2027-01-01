@@ -35,7 +35,7 @@ function caminho(a, k) { const p = []; while (k) { p.unshift(k.split(',').map(Nu
 export const gasto = (s, p) => p.usos ? p.usos.n - (s.usos[p.id] || 0) : Infinity;
 export function podeUsar(b, id, p) {
   const s = b.seres[id]; if (b.fim || b.fase !== 'herois') return 'Espere a sua vez.'; if (!s || s.pv <= 0) return 'Você está caído.'; if (s.pronto) return 'Você já terminou.';
-  if (PARADO.some(c => s.conds[c])) return 'Você perdeu a vez.'; if (!s[p.custo]) return p.custo === 'acao' ? 'Você já usou a ação.' : 'Você já usou o bônus.'; if (gasto(s, p) <= 0) return p.usos.por === 'item' ? 'Acabou.' : 'Acabou. Volta no descanso.'; return '';
+  if (PARADO.some(c => s.conds[c])) return 'Você perdeu a vez.'; if (!s[p.custo]) return p.custo === 'acao' ? 'Você já usou a ação.' : 'Você já usou o bônus.'; if (gasto(s, p) <= 0) return p.usos.por === 'item' ? 'Acabou.' : 'Sem usos. Volta depois de um descanso.'; return '';
 }
 export function alvos(b, id, p) { // {ids:[...]} ou {quads:[...]} ou {si:true}
   const s = b.seres[id], al = p.alvo || 'inimigo';
@@ -87,7 +87,7 @@ export function aplicar(b, id, cmd, r = Math.random) {
   if (b.fim) erro('A luta acabou.'); if (b.fase !== 'herois') erro('Espere a sua vez.'); if (!s || s.lado !== 'heroi') erro('Herói desconhecido.');
   if (cmd.c === 'pronto') { s.pronto = true; ev(b, { t: 'pronto', id }); } else if (cmd.c === 'voltar') { if (s.pv > 0) s.pronto = false; }
   else if (cmd.c === 'mover') { if (s.pv <= 0) erro('Você está caído.'); if (s.pronto) erro('Você já terminou.'); if (PARADO.some(c => s.conds[c])) erro('Você perdeu a vez.');
-    if (s.conds.caido) { const m = Math.ceil(s.desl / 2); if (s.mov < m) erro('Sem fôlego para levantar.'); s.mov -= m; delete s.conds.caido; ev(b, { t: 'condfim', id, c: 'caido' }); }
+    if (s.conds.caido) { const m = Math.ceil(s.desl / 2); if (s.mov < m) erro('Falta movimento para levantar.'); s.mov -= m; delete s.conds.caido; ev(b, { t: 'condfim', id, c: 'caido' }); }
     const A = alcance(b, id), k = cmd.x + ',' + cmd.y; if (!A[k]) erro('Não dá para chegar aí.'); const cam = caminho(A, k); s.mov -= A[k].c; s.feito.andou = (s.feito.andou || 0) + A[k].c; s.x = cmd.x; s.y = cmd.y; ev(b, { t: 'mover', id, cam }); }
   else if (cmd.c === 'usar') { const p = s.poderes.find(p => p.id === cmd.p); if (!p) erro('Poder desconhecido.'); const m = podeUsar(b, id, p); if (m) erro(m); usar(b, r, s, p, cmd); }
   else if (cmd.c === 'ideia') ideia(b, r, s, cmd); else erro('Comando desconhecido.');
@@ -122,7 +122,7 @@ function efeitoIdeia(b, r, s, q, e, R) { const alvo = R.ok ? q : s;
 // Sem o Mestre (treino): adivinha a perícia e o efeito pelas palavras.
 export function adivinhar(txt) { const t = txt.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), tem = (...w) => w.some(x => t.includes(x));
   if (tem('convenc', 'convers', 'negoci', 'pergunt', 'desculp', 'amig', 'suborn', 'pag')) return { pericia: 'persuasao', cd: 14, ok: 'encantado', falha: 'nada' }; if (tem('mint', 'engan', 'fing', 'disfarc', 'menti')) return { pericia: 'enganacao', cd: 13, ok: 'exposto', falha: 'nada' };
-  if (tem('grit', 'amea', 'assust', 'intimid', 'xing')) return { pericia: 'intimidacao', cd: 13, ok: 'medo', falha: 'nada' }; if (tem('danc', 'cant', 'sambo', 'samba', 'piada', 'tocar', 'toco')) return { pericia: 'atuacao', cd: 13, ok: 'vantagem', falha: 'nada' };
+  if (tem('grit', 'amea', 'assust', 'intimid', 'xing')) return { pericia: 'intimidacao', cd: 13, ok: 'medo', falha: 'nada' }; if (tem('danc', 'cant', 'sambo', 'samba', 'piada', 'trocadilho', 'tocar', 'toco')) return { pericia: 'atuacao', cd: 13, ok: 'vantagem', falha: 'nada' };
   if (tem('escond', 'sorrat', 'silenci')) return { pericia: 'furtividade', cd: 12, ok: 'esquiva', falha: 'nada' }; if (tem('areia', 'olho', 'cega', 'po ')) return { pericia: 'maos', cd: 12, ok: 'cego', falha: 'nada' };
   if (tem('pul', 'salt', 'balanc', 'escorreg', 'pendur', 'lustre')) return { pericia: 'acrobacia', cd: 14, ok: 'danao', falha: 'caido' }; if (tem('amarr', 'prend', 'segur', 'agarr', 'rede', 'canga')) return { pericia: 'atletismo', cd: 13, ok: 'preso', falha: 'nada' };
   if (tem('derrub', 'rasteira')) return { pericia: 'atletismo', cd: 12, ok: 'caido', falha: 'caido' }; if (tem('empurr', 'chut', 'arrast')) return { pericia: 'atletismo', cd: 12, ok: 'empurra', falha: 'nada' }; if (tem('cachorro', 'gato', 'pombo', 'bicho', 'milho', 'pao')) return { pericia: 'animais', cd: 13, ok: 'fuga', falha: 'nada' };

@@ -2,8 +2,8 @@
 let ac, master, musG, on = true, loop = null, passo = 0;
 try { on = localStorage.getItem('fudeu.som') !== 'nao'; } catch { /* sem armazenamento */ }
 export const ligado = () => on;
-export function acorda() { if (!on) return; if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); master = ac.createGain(); master.gain.value = .7; master.connect(ac.destination); musG = ac.createGain(); musG.gain.value = .33; musG.connect(master); } if (ac.state === 'suspended') ac.resume(); }
-export function alterna() { on = !on; try { localStorage.setItem('fudeu.som', on ? 'sim' : 'nao'); } catch { /* ok */ } if (!on) { para(); ac?.suspend(); } else acorda(); return on; }
+export function acorda() { if (!on) return; if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); master = ac.createGain(); master.gain.value = .7; master.connect(ac.destination); musG = ac.createGain(); musG.gain.value = .33; musG.connect(master); } if (ac.state === 'suspended') ac.resume(); if (quero && !tocando) musica(quero); }
+export function alterna() { on = !on; try { localStorage.setItem('fudeu.som', on ? 'sim' : 'nao'); } catch { /* ok */ } if (!on) { semBatucada(); ac?.suspend(); } else acorda(); return on; }
 const env = (g, t, a, v, d) => { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); };
 function tom(f, d, { tipo = 'triangle', v = .25, ate, t = 0, a = .004, out = master } = {}) { const T = ac.currentTime + t, o = ac.createOscillator(), g = ac.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, T); if (ate) o.frequency.exponentialRampToValueAtTime(ate, T + d); env(g, T, a, v, d); o.connect(g).connect(out); o.start(T); o.stop(T + d + .1); }
 let rb; function ruido(d, { v = .2, f = 1800, q = 1, ate, t = 0, tipo = 'bandpass', out = master } = {}) { if (!rb) { rb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const x = rb.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; } const T = ac.currentTime + t, s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = rb; s.loop = true; b.type = tipo; b.frequency.setValueAtTime(f, T); if (ate) b.frequency.exponentialRampToValueAtTime(ate, T + d); b.Q.value = q; env(g, T, .004, v, d); s.connect(b).connect(g).connect(out); s.start(T, Math.random() * .5); s.stop(T + d + .1); }
@@ -18,7 +18,19 @@ const S = {
 export function som(n) { if (!on || !ac) return; try { (S[n] || S.toque)(); } catch { /* ok */ } }
 // Batucada: surdo, caixa, tamborim e um baixo, 16 passos.
 const P = { surdo: 'x...o...x...o.o.', caixa: '.-x.-.x-.-x.-xx-', tam: 'x.x.xx.x.x.xx.x.', ago: 'h.l.h.ll.h.h.ll.' }, BX = [[45, 45, 48, 52], [43, 43, 47, 50], [41, 41, 45, 48], [40, 40, 44, 47]];
-export function toca() { if (!on || !ac || loop) return; passo = 0; let prox = ac.currentTime + .08; const dt = 60 / 126 / 4; loop = setInterval(() => { if (!ac || ac.state !== 'running') return; if (prox < ac.currentTime - .5) prox = ac.currentTime + .05; while (prox < ac.currentTime + .25) { const t = Math.max(0, prox - ac.currentTime), i = passo % 16, c = Math.floor(passo / 16), o = { out: musG, t };
+function batucada() { if (!on || !ac || loop) return; passo = 0; let prox = ac.currentTime + .08; const dt = 60 / 126 / 4; loop = setInterval(() => { if (!ac || ac.state !== 'running') return; if (prox < ac.currentTime - .5) prox = ac.currentTime + .05; while (prox < ac.currentTime + .25) { const t = Math.max(0, prox - ac.currentTime), i = passo % 16, c = Math.floor(passo / 16), o = { out: musG, t };
   if (P.surdo[i] !== '.') tom(P.surdo[i] === 'x' ? 82 : 66, .34, { ...o, v: .8, ate: 48 }); if (P.caixa[i] !== '.') ruido(.06, { ...o, v: P.caixa[i] === 'x' ? .32 : .1, f: 2200, q: .8 }); if (c % 8 > 1 && P.tam[i] === 'x') tom(1150, .035, { ...o, v: .13, tipo: 'square' }); if (c % 8 > 3 && P.ago[i] !== '.') tom(P.ago[i] === 'h' ? 1480 : 1110, .08, { ...o, v: .1 });
   if ('x..x..x.x..x.x..'[i] === 'x') { const n = BX[Math.floor(c / 2) % 4][[0, 3, 6, 8, 11, 13].indexOf(i) % 4] || 45; tom(440 * 2 ** ((n - 69) / 12), .17, { ...o, v: .5, tipo: 'sawtooth' }); } passo++; prox += dt; } }, 90); }
-export function para() { clearInterval(loop); loop = null; }
+function semBatucada() { clearInterval(loop); loop = null; }
+// Música: uma faixa por vez, em laço sem emenda. [início do laço, fim do laço, volume]
+const FAIXAS = { tema: [13.1494, 78.8333, 0.537], conversa: [4.2097, 85.9107, 0.537], misterio: [4.4187, 78.7061, 0.543], emocao: [9.0278, 63.8851, 0.55], luta: [4.0936, 62.2758, 0.525], chefe: [11.6168, 93.9027, 0.537] };
+let quero = null, tocando = null, musM = null, pedido = 0, buf = {};
+const VOL = .5, BAIXO = .3; let falando = false;
+function desce(f) { if (!f) return; const t = ac.currentTime; f.g.gain.cancelScheduledValues(t); f.g.gain.setTargetAtTime(0, t, .35); f.s.stop(t + 2.2); }
+export async function musica(nome) { quero = nome && FAIXAS[nome] ? nome : null; if (!ac || !on) return; if (tocando?.nome === quero && quero) return; const id = ++pedido; if (!quero) { desce(tocando); tocando = null; semBatucada(); return; }
+  const n = quero; try { const b = buf[n] || await fetch(`musica/${n}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => new Promise((ok, no) => ac.decodeAudioData(a, ok, no))); buf = { [n]: b }; if (id !== pedido || quero !== n) return; desce(tocando); semBatucada();
+    if (!musM) { musM = ac.createGain(); musM.gain.value = falando ? VOL * BAIXO : VOL; musM.connect(ac.destination); } const s = ac.createBufferSource(), g = ac.createGain(), [a, z, v] = FAIXAS[n]; s.buffer = b; s.loop = true; s.loopStart = a; s.loopEnd = z; g.gain.setValueAtTime(.0001, ac.currentTime); g.gain.exponentialRampToValueAtTime(v, ac.currentTime + 1.2); s.connect(g).connect(musM); s.start(); tocando = { nome: n, s, g };
+  } catch { if (id === pedido && /luta|chefe/.test(n)) batucada(); } }
+// abaixa a música enquanto o Mestre fala
+export function abaixa(v) { falando = v; if (musM) musM.gain.setTargetAtTime(v ? VOL * BAIXO : VOL, ac.currentTime, v ? .12 : .5); }
+document.addEventListener('visibilitychange', () => { if (!ac || !on) return; document.hidden ? ac.suspend() : ac.resume(); });

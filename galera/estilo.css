@@ -97,3 +97,11 @@ input.cod{width:100%;min-height:64px;border-radius:14px;border:3px solid var(--k
 @media(max-aspect-ratio:1/1){.pfo{bottom:17%}.ptx{padding-top:64px;background:linear-gradient(#24101f00,#24101fe0 30%,#24101f 52%)}.ptx p{min-height:6.9em}}
 @media(min-aspect-ratio:1/1){.pbg{display:block;position:absolute;inset:-60px;background:50% 50%/cover;filter:blur(34px) brightness(.34);transition:background-image .6s}.pfo{inset:0 auto 0 6vw;width:66.7vh;max-width:50vw}.ptx{left:calc(6vw + min(66.7vh,50vw));top:0;padding:0 6vw 0 4vw;background:none;display:flex;flex-direction:column;justify-content:center}.ptx p{font-size:clamp(20px,2.300vw,34px);min-height:9em;align-content:center}}
 @media(prefers-reduced-motion:reduce){.pq,.pro{animation:none!important}.ptx span{transition:none;transform:none}}
+
+.op.voz{position:relative;padding-right:84px;margin-top:20px}.op.voz::before{content:"";position:absolute;right:16px;top:50%;width:54px;height:32px;margin-top:-16px;border-radius:16px;background:var(--k3);transition:.15s}.op.voz::after{content:"";position:absolute;right:42px;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;background:var(--creme);transition:.15s}.op.voz[aria-checked=true]::before{background:var(--agua)}.op.voz[aria-checked=true]::after{right:20px}
+
+/* ajuda e objetivo */
+.onde{flex:1;text-align:center;line-height:1.15;text-shadow:0 2px 0 var(--k),0 0 12px var(--k)}.onde small{display:block;font-size:14px;font-weight:700;color:var(--ouro);margin-top:2px;text-wrap:balance}.ctopo{align-items:flex-start;background:linear-gradient(#24101fd9,#24101f00);padding-bottom:18px}
+.dica small,.ls small{display:block;color:var(--ouro);font-size:13.5px;font-weight:600;margin-top:3px}
+.passos{counter-reset:p;margin-top:10px}.passos li{counter-increment:p;position:relative;padding:11px 0 11px 46px;font-size:16px;line-height:1.35}.passos li::before{content:counter(p);position:absolute;left:0;top:11px;width:32px;height:32px;border-radius:50%;background:var(--ouro);color:var(--k);display:grid;place-items:center;font:900 20px/1 Londrina,Impact,sans-serif}.passos b{font-size:17px}
+.volta.meio{display:flex;justify-content:center;width:100%;margin-top:6px;text-decoration:underline;text-underline-offset:4px}

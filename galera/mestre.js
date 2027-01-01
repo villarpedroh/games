@@ -5,7 +5,7 @@ import { ficha, PERICIAS, HEROIS } from './regras.js';
 const CONTA = 'claude-sonnet-5-6', JULGA = 'claude-haiku-5-5', LIMITE_DIA = 900, PASSOS = 6;
 const lista = v => ({ type: 'string', enum: v }), arr = items => ({ type: 'array', items }), obj = properties => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
 const nome = q => q === 'mestre' ? 'Mestre' : HEROIS[q]?.nome ?? PESSOAS[q]?.[0] ?? q, bons = h => { const f = ficha(h); return f.boas.map(k => `${PERICIAS[k][0]} +${f.pericias[k]}`).join(', '); };
-const contexto = c => `LOCAL: ${c.local}\nPERSONAGENS EM CENA: ${c.npcs.map(nome).join(', ') || 'ninguém'}\nHERÓIS NA CENA: ${c.herois.map(h => `${h} (${nome(h)})`).join(', ')}\n\nATÉ AQUI:\n${[...c.historia.slice(-40), ...c.blocos].map(b => `${nome(b.quem)}${b.acao ? ' (ação)' : ''}: ${b.txt}`).join('\n')}\n${c.notas.length ? '\nSUAS ANOTAÇÕES SECRETAS:\n- ' + c.notas.join('\n- ') : ''}`;
+const contexto = c => `LOCAL: ${c.local}\nOBJETIVO ATUAL: ${c.objetivo || 'nenhum'}\nPERSONAGENS EM CENA: ${c.npcs.map(nome).join(', ') || 'ninguém'}\nHERÓIS NA CENA: ${c.herois.map(h => `${h} (${nome(h)})`).join(', ')}\n\nATÉ AQUI:\n${[...c.historia.slice(-40), ...c.blocos].map(b => `${nome(b.quem)}${b.acao ? ' (ação)' : ''}: ${b.txt}`).join('\n')}\n${c.notas.length ? '\nSUAS ANOTAÇÕES SECRETAS:\n- ' + c.notas.join('\n- ') : ''}`;
 const acoes = c => Object.entries(c.acoes).map(([h, a]) => `<acao heroi="${h}"${a.junto ? ` junto_com="${a.junto}"` : ''}>${a.txt}</acao>`).join('\n');
 const resultado = (c, t) => { const r = c.rolagens[t.id]; return `- ${t.herois.map(nome).join(' e ')}, ${PERICIAS[t.pericia][0]} (${t.motivo}): ${r.crit ? 'TRIUNFO, um 20' : r.falha ? 'DESASTRE, um 1' : r.ok ? (r.tot - r.vs >= 5 ? 'conseguiu com folga' : 'conseguiu por pouco') : r.vs - r.tot >= 5 ? 'falhou feio' : 'falhou por pouco'}`; };
 // banco: { texto(chave), hoje(), anota(linha) }
@@ -27,9 +27,12 @@ export function fazMestre(chave, banco, pedir = fetch) {
 - Você pode repetir ou adaptar a fala que o jogador escreveu usando o nome do herói em "quem", mas nunca inventar outra.
 - Termine numa situação aberta. "pergunta" é uma frase curta que convida todo mundo a agir. "para" é o herói que recebeu menos atenção, ou "todos".
 - "ideias": três ações possíveis, curtas (até 7 palavras), no infinitivo, bem diferentes, uma delas absurda.
+- "jeito": como o Mestre lê o bloco em voz alta, em INGLÊS, 2 a 5 palavras (ex.: "whispering, suspenseful", "deadpan", "shouting, outraged"). Varie. Nunca cite sotaque, idade ou gênero.
 - "npcs": quem fica visível depois disso, até 3.
+- "objetivo": o que o grupo precisa fazer agora, em até 10 palavras, no infinitivo, claro para quem chegou neste momento (ex.: "Descobrir quem apagou o cardápio"). Mude só quando a situação mudar.
+- "clima": a música de fundo daqui em diante. conversa (leve, engraçado), misterio (algo estranho, investigação, perigo), emocao (só num momento sincero).
 - "notas": até 3 lembretes secretos seus (promessas, pistas, piadas para retomar). Os jogadores não veem.`, `${contexto(c)}\n\nO QUE ELES FAZEM AGORA:\n${acoes(c)}\n\nRESULTADO DOS TESTES:\n${c.testes.map(t => resultado(c, t)).join('\n') || 'nenhum teste foi preciso'}\n\nEsta é uma cena curta de experiência, passo ${c.n} de ${PASSOS}.${fim ? ' É o ÚLTIMO passo: resolva o que está em aberto, dê a cada herói um instante e feche com uma imagem que deixe vontade de mais. fim = true.' : c.n >= PASSOS - 2 ? ' Comece a caminhar para o final. fim = false.' : ' fim = false.'}`,
-      obj({ blocos: arr(obj({ quem: lista(['mestre', ...c.herois, ...per]), txt: { type: 'string' } })), npcs: arr(lista(per)), pergunta: { type: 'string' }, para: lista(['todos', ...c.herois]), ideias: arr({ type: 'string' }), notas: arr({ type: 'string' }), fim: { type: 'boolean' } })); }
+      obj({ blocos: arr(obj({ quem: lista(['mestre', ...c.herois, ...per]), txt: { type: 'string' }, jeito: { type: 'string' } })), npcs: arr(lista(per)), pergunta: { type: 'string' }, para: lista(['todos', ...c.herois]), ideias: arr({ type: 'string' }), notas: arr({ type: 'string' }), clima: lista(['conversa', 'misterio', 'emocao']), objetivo: { type: 'string' }, fim: { type: 'boolean' } })); }
   return {
     async mestreCena(c) { if (c.etapa === 'abrir') return mestreFalso(c); if (c.etapa !== 'julgar') return contar(c);
       const j = await claude('julgar', JULGA, 2500, `TAREFA: decida quem precisa rolar dados, e em quê.
