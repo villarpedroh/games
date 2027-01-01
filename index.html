@@ -59,9 +59,14 @@ main{flex:1;display:flex;flex-direction:column}
 .k{fill:#141414}.p{fill:var(--c)}.nf{fill:none}.ps{stroke:var(--c);stroke-linecap:round;stroke-linejoin:round}.ks{fill:none;stroke:#141414}.ks2{stroke:#141414}
 .cordel .look{animation:peer 6s cubic-bezier(.7,0,.2,1) infinite}@keyframes peer{0%,40%,100%{transform:none}48%,88%{transform:translateX(11px)}}
 
+/* Galera, fudeu: the heroes, under the Rio that hangs upside down */
+.galera{font-family:Londrina,sans-serif;font-weight:400}.g.galera h2{font-weight:900;font-size:min(92px,21vw);letter-spacing:0;margin-left:0;line-height:.82}.galera p{font-size:25px;margin-top:12px}.g.galera svg{max-height:250px;height:250px;flex:none;position:relative}
+.galera::before{content:"";position:absolute;inset:0 0 auto;height:74px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 74'%3E%3Cpath fill='%2324101f' d='M0 0H400V22H388V34H374V20H360V44H346V26H332V16Q316 18 304 44Q294 66 284 44Q276 24 262 20V38H250V24H238V50H226V28H212V18H200V40H188V26H176V14Q150 18 140 34Q134 40 131 40V52H137V55H131V63H128V55H122V52H128V40Q116 30 100 18V36H88V24H74V46H62V28H48V18H36V38H22V26H10V34H0Z'/%3E%3C/svg%3E") 50% 0/400px 74px repeat-x;opacity:.92}
+.faisca path{animation:fa 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}.faisca path:nth-child(2n){animation-delay:-1.3s}.faisca path:nth-child(3n){animation-delay:-2.4s}@keyframes fa{0%,100%{transform:translateY(10px) scale(.2);opacity:0}50%{transform:none;opacity:1}}
+
 @media (min-width:820px){
- main{flex-direction:row}.g{flex:1 1 0;padding:36px 36px 34px}.g svg{max-height:46vh;margin:auto 0}
- .g h2{font-size:min(150px,11vw)}.g.cordel h2{font-size:min(168px,12vw)}.g.cordel svg{height:46vh;max-height:46vh}.cordel p{font-size:min(36px,2.8vw)}.g p{font-size:min(34px,2.6vw);margin-top:20px}.tv{font-size:26px;margin-top:10px}
+ main{flex-direction:row}.g{flex:1 1 0;padding:36px min(36px,2.6vw) 34px}.g svg{max-height:46vh;margin:auto 0}
+ .g h2{font-size:min(150px,7.6vw)}.g.cordel h2{font-size:min(168px,8.2vw)}.g.galera h2{font-size:min(140px,7vw)}.g.galera svg{height:46vh;max-height:46vh}.g.cordel svg{height:46vh;max-height:46vh}.cordel p,.galera p{font-size:min(34px,2.1vw)}.g p{font-size:min(32px,2vw);margin-top:20px}.tv{font-size:26px;margin-top:10px}
  header{padding-left:36px;padding-right:26px}
 }
 @media (prefers-reduced-motion:reduce){.g svg *{animation:none!important}.g svg{transition:none!important}}
@@ -100,6 +105,17 @@ main{flex:1;display:flex;flex-direction:column}
    <h2><a class="go" href="tracoeiro/">traçoeiro</a></h2>
    <p><span class="pt">Todos desenham juntos. Menos um, que não sabe a palavra e finge.</span><span class="en">Everyone draws together. One of you doesn’t know the word and is faking it.</span></p>
    <a class="tv" href="tracoeiro/tv/"><span class="pt">Abrir na TV</span><span class="en">Open on the TV</span></a>
+  </div>
+ </article>
+
+ <article class="g galera" style="--c:#ff5a2b;--f:#24101f">
+  <svg viewBox="0 0 380 213" aria-hidden="true" preserveAspectRatio="xMidYMax meet">
+   <image href="galera/img/casa.webp" x="0" y="34" width="380" height="179"/>
+   <g class="faisca" fill="#fff1e4"><path d="M22 20l4 9 9 4-9 4-4 9-4-9-9-4 9-4Z"/><path d="M352 44l4 9 9 4-9 4-4 9-4-9-9-4 9-4Z"/><path d="M182 8l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/><path d="M98 12l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/><path d="M262 6l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/></g>
+  </svg>
+  <div>
+   <h2><a class="go" href="galera/">Galera,<br>fudeu</a></h2>
+   <p><span class="pt">Um RPG em um Rio mágico. Quem conta a história é uma IA.</span><span class="en">A role-playing adventure in a magical Rio, told by an AI. In Portuguese.</span></p>
   </div>
  </article>
 </main>
