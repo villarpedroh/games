@@ -26,14 +26,22 @@ main{position:fixed;inset:0;overflow:hidden}
 .neve i{position:absolute;top:-4vh;border-radius:50%;background:#fff;opacity:.9;animation:cai linear infinite}
 @keyframes cai{to{transform:translate3d(6vw,112vh,0)}}
 @keyframes chega{from{transform:scale(.7) rotate(-5deg);opacity:0}}
-@media(min-aspect-ratio:17/9){.cena{bottom:-2.6vw}.logo{bottom:auto;top:2vw;width:33vw}.breve{display:none}}
+@media(min-aspect-ratio:17/9){.cena{bottom:-2.6vw}.logo{bottom:auto;top:2vw;width:33vw}}
 @media(max-aspect-ratio:3/2){.logo{bottom:39vw;width:54vw}}
 @media(max-aspect-ratio:1/1){.chao{height:calc(20vh + 2vw)}.cena{bottom:20vh;width:128vw;height:72vw;left:-14vw}.logo{left:8vw;width:84vw;bottom:calc(20vh + 58vw)}.breve{right:0;left:0;text-align:center;bottom:8vh;font-size:18px}}
 @media(prefers-reduced-motion:reduce){.logo{animation:none}.neve{display:none}}
+.livro{position:absolute;inset:0;overflow:hidden;background:#1c1530;z-index:5;transition:opacity .9s}.livro.sai{opacity:0;pointer-events:none}.livro[hidden]{display:none}
+.pag{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
+.pular{position:absolute;z-index:3;right:max(2vw,env(safe-area-inset-right));top:max(2vw,env(safe-area-inset-top));font:inherit;font-size:clamp(15px,1.3vw,26px);color:#fff;background:#1c153099;border:2px solid #ffffff66;border-radius:99px;min-height:44px;padding:.35em 1.1em;cursor:pointer}
+main{cursor:pointer}button:focus-visible,main:focus-visible{outline:4px solid #ffc93c;outline-offset:-4px}
+.breve b{display:inline-block;font-weight:400;animation:pulsa 1.8s ease-in-out infinite}@keyframes pulsa{50%{transform:scale(1.06)}}
+.psiu{position:absolute;inset:0;display:grid;place-items:center;z-index:6;pointer-events:none;font-size:min(30vw,42vh);color:#fff;-webkit-text-stroke:.05em #352a5c;paint-order:stroke;opacity:0}.psiu.vai{animation:psiu 3.6s ease-out both}@keyframes psiu{0%{opacity:0;transform:scale(.5)}12%{opacity:1;transform:scale(1)}70%{opacity:1;transform:scale(1.06)}100%{opacity:0;transform:scale(1.2)}}
+@media(min-aspect-ratio:17/9){.breve{display:block;right:3vw;bottom:2vw;font-size:18px;background:#fffc;padding:.3em .8em;border-radius:99px}}
+@media(prefers-reduced-motion:reduce){.breve b{animation:none}}
 </style>
 </head>
 <body>
-<main>
+<main id="tela" tabindex="0">
 <div class="chao"></div>
 <div class="cena"><img src="poster-2720.webp" srcset="poster-1400.webp 1400w,poster-2720.webp 2720w" sizes="(max-aspect-ratio:1/1) 128vw,100vw" width="2720" height="1530" alt="Gabi, de roupão mágico cheio de estrelas, canta na neve com a família e as criaturas da montanha. Atrás deles, uma nuvem gigante faz sinal de silêncio."></div>
 <div class="neve" aria-hidden="true"></div>
@@ -45,11 +53,24 @@ main{position:fixed;inset:0;overflow:hidden}
 <g fill="#8f86ad"><text x="66" y="308" font-size="176">S</text><text x="188" y="308" font-size="150">h</text><text x="300" y="308" font-size="120">h</text><text x="392" y="308" font-size="92">h</text></g></g>
 <path transform="translate(178 92) scale(.62)" d="M560 196l17 36 39 5-29 27 8 39-35-19-35 19 8-39-29-27 39-5z" fill="#ffc93c" stroke="#352a5c" stroke-width="8" stroke-linejoin="round"/>
 </svg>
-<p class="breve">A aventura começa em breve</p>
+<p class="breve" id="aviso"><b>Toque para começar</b></p>
+<div class="livro" id="livro" hidden></div>
+<div class="psiu" id="psiu" aria-hidden="true">Shhh!</div>
 </main>
-<script>
-const n=document.querySelector('.neve');
+<script type="module">
+import * as som from './som.js';
+import { passa, prepara } from './intro.js';
+const $=i=>document.getElementById(i),n=document.querySelector('.neve');
 for(let i=0;i<26;i++){const f=document.createElement('i'),s=.25+Math.random()*.55;f.style.cssText=`left:${Math.random()*104-6}vw;width:${s}vw;height:${s}vw;animation-duration:${11+Math.random()*12}s;animation-delay:-${Math.random()*20}s`;n.append(f)}
+let ocupado=false;addEventListener('load',()=>setTimeout(prepara,600));
+async function comeca(){
+  if(ocupado)return;ocupado=true;som.acorda();$('aviso').hidden=true;
+  let trava;try{trava=await navigator.wakeLock?.request('screen')}catch{}
+  await passa($('livro'));trava?.release?.();
+  $('psiu').classList.remove('vai');void $('psiu').offsetWidth;$('psiu').classList.add('vai');
+  setTimeout(()=>{som.musica('musica/canto.mp3',.35);$('aviso').innerHTML='<b>O capítulo 1 chega já, já</b>';$('aviso').hidden=false;ocupado=false},3800);
+}
+$('tela').onclick=comeca;addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();comeca()}});
 </script>
 </body>
 </html>
