@@ -38,7 +38,9 @@ main{cursor:pointer}button:focus-visible,main:focus-visible{outline:4px solid #f
 .psiu{position:absolute;inset:0;display:grid;place-items:center;z-index:6;pointer-events:none;font-size:min(30vw,42vh);color:#fff;-webkit-text-stroke:.05em #352a5c;paint-order:stroke;opacity:0}.psiu.vai{animation:psiu 3.6s ease-out both}@keyframes psiu{0%{opacity:0;transform:scale(.5)}12%{opacity:1;transform:scale(1)}70%{opacity:1;transform:scale(1.06)}100%{opacity:0;transform:scale(1.2)}}
 @media(min-aspect-ratio:17/9){.breve{display:block;right:3vw;bottom:2vw;font-size:18px;background:#fffc;padding:.3em .8em;border-radius:99px}}
 @media(prefers-reduced-motion:reduce){.breve b{animation:none}}
+.novo{position:absolute;left:max(2.5vw,env(safe-area-inset-left));bottom:max(1.6vw,env(safe-area-inset-bottom));font:inherit;font-size:clamp(14px,1.2vw,24px);color:#352a5c;background:#fffc;border:0;border-radius:99px;min-height:44px;padding:0 1.1em;cursor:pointer}.novo[hidden]{display:none}.breve[hidden]{display:none!important}
 </style>
+<link rel="stylesheet" href="jogo.css">
 </head>
 <body>
 <main id="tela" tabindex="0">
@@ -54,23 +56,35 @@ main{cursor:pointer}button:focus-visible,main:focus-visible{outline:4px solid #f
 <path transform="translate(178 92) scale(.62)" d="M560 196l17 36 39 5-29 27 8 39-35-19-35 19 8-39-29-27 39-5z" fill="#ffc93c" stroke="#352a5c" stroke-width="8" stroke-linejoin="round"/>
 </svg>
 <p class="breve" id="aviso"><b>Toque para começar</b></p>
+<button class="novo" id="novo" type="button" hidden>Começar do zero</button>
+<div class="jogo" id="jogo" hidden></div>
 <div class="livro" id="livro" hidden></div>
 <div class="psiu" id="psiu" aria-hidden="true">Shhh!</div>
 </main>
 <script type="module">
 import * as som from './som.js';
 import { passa, prepara } from './intro.js';
-const $=i=>document.getElementById(i),n=document.querySelector('.neve');
+import { pede, usa, guarda } from './rede.js';
+import { joga } from './jogo.js';
+const $=i=>document.getElementById(i),n=document.querySelector('.neve'),K='gabi-sala';
 for(let i=0;i<26;i++){const f=document.createElement('i'),s=.25+Math.random()*.55;f.style.cssText=`left:${Math.random()*104-6}vw;width:${s}vw;height:${s}vw;animation-duration:${11+Math.random()*12}s;animation-delay:-${Math.random()*20}s`;n.append(f)}
-let ocupado=false;addEventListener('load',()=>setTimeout(prepara,600));
-async function comeca(){
-  if(ocupado)return;ocupado=true;som.acorda();$('aviso').hidden=true;
+// uma história já começada continua de onde parou
+let ocupado=false,salva=guarda.le(K);addEventListener('load',()=>setTimeout(prepara,600));
+if(salva){usa(salva);pede('ve',{v:0},9000).then(r=>{if(r.estado.etapa==='inicio'||r.estado.etapa==='fim'){salva=null;return}$('aviso').firstChild.textContent='Toque para continuar';$('novo').hidden=false}).catch(e=>{if(e.s===404){guarda.poe(K,null);salva=null}else if(salva){$('aviso').firstChild.textContent='Toque para continuar';$('novo').hidden=false}})}
+async function nova(){const s=await pede('criar');const d={codigo:s.codigo,token:s.token};usa(d);guarda.poe(K,d);return d}
+async function comeca(zero){
+  if(ocupado)return;ocupado=true;som.acorda();$('aviso').hidden=$('novo').hidden=true;
   let trava;try{trava=await navigator.wakeLock?.request('screen')}catch{}
-  await passa($('livro'));trava?.release?.();
-  $('psiu').classList.remove('vai');void $('psiu').offsetWidth;$('psiu').classList.add('vai');
-  setTimeout(()=>{som.musica('musica/canto.mp3',.35);$('aviso').innerHTML='<b>O capítulo 1 chega já, já</b>';$('aviso').hidden=false;ocupado=false},3800);
+  if(!salva||zero===true){
+    // a primeira cena já vai sendo escrita enquanto a abertura passa
+    let sala=nova().then(()=>{pede('comeca').catch(()=>{})});sala.catch(()=>{});
+    await passa($('livro'));$('psiu').classList.remove('vai');void $('psiu').offsetWidth;$('psiu').classList.add('vai');await new Promise(o=>setTimeout(o,3300));
+    for(let t=0;;t++)try{await sala;break}catch{if(t>2){$('aviso').innerHTML='<b>Sem internet. Toque para tentar de novo</b>';$('aviso').hidden=false;ocupado=false;return}sala=nova();sala.catch(()=>{})}
+  }
+  trava?.release?.();const vivo=await joga($('jogo'));if(!vivo){guarda.poe(K,null);location.reload()}
 }
-$('tela').onclick=comeca;addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();comeca()}});
+$('tela').onclick=e=>{if(!e.target.closest('#jogo'))comeca()};$('novo').onclick=e=>{e.stopPropagation();comeca(true)};
+addEventListener('keydown',e=>{if(!ocupado&&(e.key==='Enter'||e.key===' ')&&e.target!==$('novo')){e.preventDefault();comeca()}});
 </script>
 </body>
 </html>

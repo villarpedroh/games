@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Controle da Gabi</title>
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#cdbfdb">
+<link rel="stylesheet" href="../jogo.css">
+<style>
+@font-face{font-family:Titan;src:url(../titan-one.woff2) format("woff2");font-display:block}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}body{background:linear-gradient(#cdbfdb,#edf0f8);font-family:Titan,"Arial Rounded MT Bold",sans-serif;color:#352a5c;touch-action:manipulation}
+.ctl{inset:0;justify-content:center;gap:5vh;--c:min(1.9vh,2.1vw);padding:max(3vh,env(safe-area-inset-top)) 2vw max(3vh,env(safe-area-inset-bottom))}.ctl .mic{--c:min(2.3vh,2.9vw)}
+.dica{color:#352a5c;text-shadow:none}.joga{color:#352a5c!important;text-shadow:none}.ctl.espera .golpes{opacity:.35}
+.entra{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:8vw;background:#cdbfdb;z-index:9}.entra[hidden]{display:none}.entra button{font:inherit;font-size:26px;color:#fff;background:#f0258c;border:0;border-radius:99px;padding:.7em 1.3em;box-shadow:0 7px 0 #a5105b}.entra p{font-size:19px;line-height:1.4;max-width:22em}
+@media(max-aspect-ratio:1/1){.ctl{--c:min(1.25vh,2.5vw)}.ctl .mic{--c:min(1.9vh,3.4vw)}.carta{font-size:20px!important;max-width:90vw}.opcoes{width:min(90vw,460px)}.golpes{flex-direction:column;align-items:center}.golpe,.grita{width:min(80vw,380px);height:19vh;flex-direction:row;gap:.6em;font-size:26px!important}.golpe img{height:12vh}}
+</style>
+</head>
+<body>
+<div class="ctl" id="ctl"></div>
+<div class="entra" id="entra"><div><button type="button" id="liga">Ligar o controle</button><p id="msg">O microfone só escuta enquanto a Gabi aperta o botão. O jogo não guarda gravações.</p></div></div>
+<script type="module">
+import * as mic from '../mic.js';
+import { usa, guarda, acompanha } from '../rede.js';
+import { controles } from '../controles.js';
+const $=i=>document.getElementById(i),K='gabi-controle',h=location.hash.slice(1).match(/^([A-Z]{4})\.([\w-]{20,})$/);
+if(h){guarda.poe(K,{codigo:h[1],token:h[2]});history.replaceState(null,'',location.pathname)}
+const s=guarda.le(K);if(!s){$('liga').hidden=true;$('msg').textContent='Na TV, toque em “Controle” e aponte a câmera para o código.'}else usa(s);
+$('liga').onclick=async()=>{
+  $('liga').disabled=true;try{await mic.liga(true)}catch{}
+  const trava=async()=>{try{await navigator.wakeLock?.request('screen')}catch{}};trava();document.addEventListener('visibilitychange',()=>{if(!document.hidden)trava()});
+  const C=controles($('ctl'),{manda:(o,d)=>r.manda(o,d)}),r=acompanha(e=>{if(!e){guarda.poe(K,null);$('liga').hidden=true;$('msg').textContent='Essa história já fechou. Aponte a câmera para o código novo na TV.';$('entra').hidden=false;return}C.mostra(e)});
+  r.manda('controle',{liga:true}).catch(()=>{});$('entra').hidden=true;
+};
+</script>
+</body>
+</html>
