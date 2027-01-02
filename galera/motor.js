@@ -19,10 +19,28 @@ export function novaBatalha(ids, luta, { nivel = 1, usos = {}, pv = {}, rng = Ma
   const col = [3, 4, 2, 5, 1, 6];
   ids.forEach((id, i) => { const f = fichas?.[id] || ficha(id, nivel); b.seres[id] = { ...f, lado: 'heroi', x: col[i % 6], y: 10 + (i > 3 ? 1 : 0), pv: pv[id] ?? f.pvMax, usos: { ...usos[id] }, conds: {}, buffs: {}, mov: f.desl, acao: 1, bonus: 1, pronto: false, feito: {} }; });
   const n = Math.max(1, ids.length), g = [...L.grupo.slice(0, n < 2 ? 1 : n < 3 ? Math.max(1, L.grupo.length - 1) : 9), ...L.mais.slice(0, Math.max(0, n - 3))], ps = [[3, 3], [1, 4], [6, 4], [4, 2], [2, 2], [5, 3], [0, 3]], ct = {};
-  g.forEach((t, i) => { const q = INIMIGOS[t]; ct[t] = (ct[t] || 0) + 1; const k = t + ct[t], f = (q.chefe ? .5 + n * .15 : n < 3 ? .7 : 1) * (n === 1 ? .6 : 1), pvM = Math.round(q.pv * f);
+  g.forEach((t, i) => { const q = INIMIGOS[t]; ct[t] = (ct[t] || 0) + 1; const k = t + ct[t], f = (q.escala ? q.escala[0] + n * q.escala[1] : q.chefe ? .5 + n * .15 : n < 3 ? .7 : 1) * (n === 1 ? .6 : 1), pvM = Math.round(q.pv * f);
     b.seres[k] = { id: k, tipo: t, lado: 'inimigo', nome: q.nome + (g.filter(z => z === t).length > 1 ? ' ' + ct[t] : ''), x: ps[i][0], y: ps[i][1], pv: pvM, pvMax: pvM, ca: q.ca, desl: q.desl, mods: q.mods, salva: q.mods, resiste: q.resiste || [], imune: [], conds: {}, buffs: {}, feito: {}, chefe: !!q.chefe }; });
   ev(b, { t: 'rodada', r: 1 }); anunciar(b, rng); return b;
 }
+// ---- El Sombrero ----
+const FORA = -99, chapeleiro = b => Object.values(b.seres).find(s => s.tipo === 'sombrero' && s.pv > 0);
+const livre = (b, c, max = 3) => { for (let n = 1; n <= max; n++) for (let y = c.y - n; y <= c.y + n; y++) for (let x = c.x - n; x <= c.x + n; x++) if (dist(c, { x, y }) === n && !bloqueado(b, x, y) && !quem(b, x, y)) return [x, y]; return null; };
+function sair(b, s, pego, r = Math.random) { const h = b.seres[s.dentro]; if (!h) return; const p = livre(b, h, 9) || [3, 3]; delete h.chapeu; s.dentro = null; [s.x, s.y] = p; if (pego) s.buffs.exposto = 1; ev(b, { t: 'saida', id: s.id, alvo: h.id, x: s.x, y: s.y, pego: !!pego }); if (pego) { devolver(b, s); ferir(b, s, rolar(r, '2d8').t, 'luz'); } }
+function devolver(b, s) { if (!s.saque?.length) return; for (const [h, p] of s.saque) { const q = b.seres[h]; if (q && q.usos[p] > 0) q.usos[p]--; } ev(b, { t: 'devolve', id: s.id, alvos: [...new Set(s.saque.map(x => x[0]))] }); s.saque = []; }
+function chapeu(b, r, s, hs) { const op = hs.filter(h => !h.chapeu).sort((a, c) => dist(s, a) - dist(s, c)); if (!op.length) return; const h = op[Math.floor(r() * Math.min(2, op.length))]; ev(b, { t: 'oferta', id: s.id, alvo: h.id }); const R = d20(b, r, h, { bonus: h.salva.sab, vs: 13, motivo: 'Recusar o chapéu', tipo: 'salva' }); if (!R.ok) h.chapeu = 1; ev(b, { t: 'chapeu', id: h.id, ok: !R.ok }); }
+// quanto mais servos, menores eles são
+function servos(b, r, s) { const n = [1, 2, 4][Math.floor(r() * 3)], hs = vivos(b, 'heroi').length, t = 'servo' + n, q = INIMIGOS[t], novos = []; for (let i = 0; i < n; i++) { const p = livre(b, s, 4); if (!p) break; const k = t + '_' + (b.ns = (b.ns || 0) + 1), pv = Math.max(2, Math.round(q.pv * (hs < 3 ? .6 : hs > 4 ? 1.25 : 1))); b.seres[k] = { id: k, tipo: t, lado: 'inimigo', nome: q.nome + (n > 1 ? ' ' + (i + 1) : ''), x: p[0], y: p[1], pv, pvMax: pv, ca: q.ca, desl: q.desl, mods: q.mods, salva: q.mods, resiste: [], imune: [], conds: {}, buffs: {}, feito: {}, chefe: false, novo: b.rodada }; novos.push(structuredClone(b.seres[k])); } if (novos.length) ev(b, { t: 'servos', id: s.id, seres: novos }); }
+// a sombra puxa o corpo: o hospedeiro anda até um amigo e bate nele
+function controlar(b, r, s, h) { ev(b, { t: 'controla', id: s.id, alvo: h.id }); const R = d20(b, r, h, { bonus: h.salva.car, vs: 15, motivo: 'Resistir à própria sombra', tipo: 'salva' }); if (R.ok) return; const am = vivos(b, 'heroi').filter(x => x.id !== h.id); if (!am.length) { ferir(b, h, d(r, 4) + 1, 'sombra', false, s); return; }
+  const m = h.mov; h.mov = 5; const A = alcance(b, h.id); h.mov = m; const ops = [[h.x, h.y, 0], ...Object.keys(A).map(k => [...k.split(',').map(Number), A[k].c])]; let mel = null; for (const o of ops) for (const q of am) { const n = dist({ x: o[0], y: o[1] }, q); if (n >= 1 && (!mel || Math.max(1, n) * 20 + o[2] < mel.v)) mel = { o, q, v: Math.max(1, n) * 20 + o[2], n }; }
+  if (mel.o[2] > 0) { const cam = caminho(A, mel.o[0] + ',' + mel.o[1]); h.x = mel.o[0]; h.y = mel.o[1]; ev(b, { t: 'mover', id: h.id, cam }); } if (dist(h, mel.q) === 1) atacar(b, r, { ...h, buffs: {}, lado: 'inimigo', selvagem: false }, mel.q, { nome: 'Puxado pela sombra', dado: '1d12', fixo: 4, alc: 1, td: 'fisico', fx: 'impacto', tipo: 'ataque' }, 7); }
+function sombrero(b, r, s) { const hs = vivos(b, 'heroi'); // devolve true se já gastou a vez
+  if (s.dentro) { const h = b.seres[s.dentro]; if (h.pv <= 0 || !h.chapeu) { sair(b, s); return true; } if (b.rodada - s.entrou >= 3) { sair(b, s); return false; } if (s.pv < s.pvMax) curar(b, s, d(r, 8) + 4); controlar(b, r, s, h); return true; }
+  const com = hs.filter(h => h.chapeu); if (com.length && !(s.folga > b.rodada)) { const h = com.sort((a, c) => dist(s, a) - dist(s, c))[0]; s.dentro = h.id; s.entrou = b.rodada; s.folga = b.rodada + 4; s.conds = {}; ev(b, { t: 'entra', id: s.id, alvo: h.id }); s.x = FORA; s.y = FORA; controlar(b, r, s, h); return true; }
+  const meus = vivos(b, 'inimigo').filter(x => x.tipo.startsWith('servo')).length, c = s.leva || 0; if (!meus && c < 3 && (b.rodada > 1 || hs.length > 2)) { s.leva = c + 1; servos(b, r, s); if (hs.length > 3 && !b.fim) servos(b, r, s); if (hs.length > 4) servos(b, r, s); } chapeu(b, r, s, hs); return false; }
+// tirar o chapéu: gasta a ação de quem está de chapéu ou de um amigo ao lado
+export const podeTirar = (b, id) => { const s = b.seres[id]; return !s || s.pv <= 0 || s.pronto || (!s.acao && !s.bonus) || b.fase !== 'herois' || PARADO.some(c => s.conds[c]) ? [] : vivos(b, 'heroi').filter(h => h.chapeu && (h.id === id || dist(h, s) === 1)).map(h => h.id); };
 function anunciar(b, r) { const s = vivos(b, 'inimigo').find(x => INIMIGOS[x.tipo].truque === 'regra'); if (!s) { b.regra = null; return; }
   const op = Object.keys(REGRAS_SINDICO).filter(k => k !== b.regra && (k !== 'colado' || vivos(b, 'heroi').length > 1)); b.regra = op[Math.floor(r() * op.length)]; ev(b, { t: 'regra', id: s.id, regra: b.regra }); }
 export function alcance(b, id) { // quadrados onde dá para parar: {'x,y': {c, de}}
@@ -59,7 +77,7 @@ function vantagens(b, s, q, longe) { let van = 0, des = 0; const c = q.conds, k 
 function ferir(b, q, n, td, crit, de) {
   if (q.pv <= 0) return; if (q.resiste.includes(td) || (q.buffs.furia && td === 'fisico')) n = Math.floor(n / 2); n = Math.max(0, n); q.pv = Math.max(0, q.pv - n);
   ev(b, { t: 'dano', id: q.id, n, td, crit: !!crit, pv: q.pv, de: de?.id }); if (q.conds.dormindo && n > 0) { delete q.conds.dormindo; ev(b, { t: 'condfim', id: q.id, c: 'dormindo' }); }
-  if (q.pv <= 0) { q.conds = {}; q.buffs = {}; if (q.lado === 'heroi') { q.pronto = true; q.caiu = (q.caiu || 0) + 1; } ev(b, { t: 'cai', id: q.id, lado: q.lado }); conferir(b); }
+  if (q.pv <= 0) { q.conds = {}; q.buffs = {}; if (q.lado === 'heroi') { q.pronto = true; q.caiu = (q.caiu || 0) + 1; } ev(b, { t: 'cai', id: q.id, lado: q.lado }); if (q.tipo === 'sombrero') { devolver(b, q); for (const x of vivos(b, 'inimigo').filter(x => x.tipo.startsWith('servo'))) { x.pv = 0; ev(b, { t: 'cai', id: x.id, lado: 'inimigo' }); } for (const h of Object.values(b.seres)) delete h.chapeu; } const z = q.lado === 'heroi' && chapeleiro(b); if (q.lado === 'heroi') { if (z?.dentro === q.id) sair(b, z); delete q.chapeu; } conferir(b); }
 }
 function curar(b, q, n, s) { const era = q.pv; q.pv = Math.min(q.pvMax, q.pv + n); ev(b, { t: 'cura', id: q.id, n: q.pv - era, pv: q.pv, de: s?.id, levantou: era <= 0 }); if (era <= 0) { q.conds = { caido: 1 }; q.pronto = b.fase === 'herois' ? false : true; q.mov = q.desl; q.acao = q.acaoUsada === b.rodada ? 0 : 1; q.bonus = q.acao; } }
 function condicao(b, q, c, t, de) { if (q.pv <= 0 || q.imune.includes(c)) { if (q.pv > 0) ev(b, { t: 'imune', id: q.id, c }); return; } if (q.chefe && PARADO.includes(c)) c = 'caido'; q.conds[c] = Math.max(q.conds[c] || 0, t); ev(b, { t: 'cond', id: q.id, c, de: de?.id }); }
@@ -90,7 +108,7 @@ export function aplicar(b, id, cmd, r = Math.random) {
     if (s.conds.caido) { const m = Math.ceil(s.desl / 2); if (s.mov < m) erro('Falta movimento para levantar.'); s.mov -= m; delete s.conds.caido; ev(b, { t: 'condfim', id, c: 'caido' }); }
     const A = alcance(b, id), k = cmd.x + ',' + cmd.y; if (!A[k]) erro('Não dá para chegar aí.'); const cam = caminho(A, k); s.mov -= A[k].c; s.feito.andou = (s.feito.andou || 0) + A[k].c; s.x = cmd.x; s.y = cmd.y; ev(b, { t: 'mover', id, cam }); }
   else if (cmd.c === 'usar') { const p = s.poderes.find(p => p.id === cmd.p); if (!p) erro('Poder desconhecido.'); const m = podeUsar(b, id, p); if (m) erro(m); usar(b, r, s, p, cmd); }
-  else if (cmd.c === 'ideia') ideia(b, r, s, cmd); else erro('Comando desconhecido.');
+  else if (cmd.c === 'ideia') ideia(b, r, s, cmd); else if (cmd.c === 'tirar') { if (!podeTirar(b, id).includes(cmd.alvo)) erro('Chegue mais perto para tirar o chapéu.'); const h = b.seres[cmd.alvo], z = chapeleiro(b); if (s.bonus) s.bonus = 0; else { s.acao = 0; s.acaoUsada = b.rodada; } delete h.chapeu; ev(b, { t: 'tirou', id, alvo: h.id }); if (z?.dentro === h.id) sair(b, z, true, r); conferir(b); } else erro('Comando desconhecido.');
   if (!b.fim && vivos(b, 'heroi').every(h => h.pronto || PARADO.some(c => h.conds[c]))) b.todos = true; else b.todos = false; return b;
 }
 function usar(b, r, s, p, cmd) {
@@ -114,7 +132,7 @@ function ideia(b, r, s, c) {
   if (s.pv <= 0) erro('Você está caído.'); if (s.pronto) erro('Você já terminou.'); if (!s.acao) erro('Você já usou a ação.'); if (PARADO.some(k => s.conds[k])) erro('Você perdeu a vez.');
   const P = PERICIAS[c.pericia] ? c.pericia : 'atletismo', cd = Math.min(20, Math.max(8, c.cd | 0 || 12)), q = b.seres[c.alvo] && b.seres[c.alvo].pv > 0 ? b.seres[c.alvo] : vivos(b, 'inimigo').sort((x, y) => dist(x, s) - dist(y, s))[0];
   s.acao = 0; s.acaoUsada = b.rodada; if (c.texto) ev(b, { t: 'ideia', id: s.id, txt: String(c.texto).slice(0, 240) });
-  const van = s.buffs.vantagem ? 1 : 0; delete s.buffs.vantagem; const R = d20(b, r, s, { van, bonus: s.pericias[P], vs: cd, motivo: PERICIAS[P][0], tipo: 'pericia' }); const e = R.ok ? c.ok : c.falha, E = EFEITOS.includes(e) ? e : 'nada'; efeitoIdeia(b, r, s, q, E, R); conferir(b); }
+  const van = s.buffs.vantagem ? 1 : 0; delete s.buffs.vantagem; const R = d20(b, r, s, { van, bonus: s.pericias[P], vs: cd, motivo: PERICIAS[P][0], tipo: 'pericia' }), z = chapeleiro(b); if (R.ok && z?.dentro) { delete b.seres[z.dentro].chapeu; sair(b, z, true, r); if (q === z || dist(q, s) > 20) { conferir(b); return; } } const e = R.ok ? c.ok : c.falha, E = EFEITOS.includes(e) ? e : 'nada'; efeitoIdeia(b, r, s, q, E, R); conferir(b); }
 function efeitoIdeia(b, r, s, q, e, R) { const alvo = R.ok ? q : s;
   if (e === 'dano') ferir(b, alvo, rolar(r, R.ok ? '2d6' : '1d4', R.crit && R.ok).t, 'magia', R.crit && R.ok, s); else if (e === 'danao') ferir(b, alvo, rolar(r, R.ok ? '3d8' : '1d6', R.crit && R.ok).t, 'magia', R.crit && R.ok, s);
   else if (CONDS[e]) condicao(b, alvo, e, 1, s); else if (e === 'empurra') empurrar(b, s, q, 3); else if (e === 'exposto') { q.buffs.exposto = 1; ev(b, { t: 'marca', id: q.id, k: 'exposto', de: s.id }); } else if (e === 'vantagem') for (const h of vivos(b, 'heroi').filter(h => h.id !== s.id)) { h.buffs.vantagem = 1; ev(b, { t: 'buff', id: h.id, k: 'vantagem', de: s.id }); }
@@ -132,7 +150,7 @@ function inimigos(b, r) {
   b.fase = 'inimigos'; b.todos = false; ev(b, { t: 'vez', lado: 'inimigo' });
   if (b.regra) for (const h of vivos(b, 'heroi')) { if (b.fim) break; const f = h.feito, q = { parado: !f.andou, correr: (f.andou || 0) > 3, longe: !!f.longe, colado: vivos(b, 'heroi').some(x => x.id !== h.id && dist(x, h) === 1) }[b.regra]; if (q && !PARADO.some(c => h.conds[c])) { ev(b, { t: 'multa', id: h.id, regra: b.regra }); ferir(b, h, d(r, 6), 'papel'); } }
   for (const z of b.zonas) for (const h of vivos(b, 'heroi')) if (!b.fim && z.q.some(k => k[0] === h.x && k[1] === h.y)) { ev(b, { t: 'zona', id: h.id, z: z.t }); ferir(b, h, d(r, 4) + 1, 'papel'); }
-  for (const s of vivos(b, 'inimigo').sort((a, c) => (c.chefe | 0) - (a.chefe | 0))) { if (b.fim) break; if (s.pv <= 0) continue; vez(b, r, s); passar(b, s); }
+  for (const s of vivos(b, 'inimigo').sort((a, c) => (c.chefe | 0) - (a.chefe | 0))) { if (b.fim) break; if (s.pv <= 0 || s.novo === b.rodada) continue; vez(b, r, s); passar(b, s); }
   if (!b.fim) { b.rodada++; b.fase = 'herois'; for (const h of Object.values(b.seres).filter(x => x.lado === 'heroi')) { const perdeu = PARADO.some(c => h.conds[c]); if (h.pv > 0 && !perdeu) { h.pronto = false; h.acao = 1; h.bonus = 1; } else if (h.pv > 0) { h.pronto = true; } h.mov = Math.max(1, h.desl - (h.buffs.lento ? 2 : 0)); h.perdeu = perdeu; h.feito = {}; delete h.buffs.esquiva; passar(b, h); } for (const s of vivos(b, 'inimigo')) delete s.buffs.exposto; b.zonas = b.zonas.filter(z => --z.v > 0); ev(b, { t: 'rodada', r: b.rodada }); anunciar(b, r);
     if (vivos(b, 'heroi').every(h => h.pronto)) b.todos = true; }
 }
@@ -140,8 +158,9 @@ function passar(b, s) { for (const c in s.conds) if (!(c === 'caido')) { if (--s
 function vez(b, r, s) {
   const I = INIMIGOS[s.tipo]; if (PARADO.some(c => s.conds[c])) { ev(b, { t: 'perdeu', id: s.id }); return; } if (s.conds.encantado) { ev(b, { t: 'hesita', id: s.id }); return; }
   s.mov = Math.max(1, s.desl - (s.buffs.lento ? 3 : 0)); if (s.conds.caido) { s.mov = Math.ceil(s.mov / 2); delete s.conds.caido; ev(b, { t: 'condfim', id: s.id, c: 'caido' }); }
-  const hs = vivos(b, 'heroi'); if (!hs.length) return; if (r() < .35) ev(b, { t: 'fala', id: s.id, txt: I.frases[Math.floor(r() * I.frases.length)] });
+  const hs = vivos(b, 'heroi'); if (!hs.length) return; if (!s.dentro && r() < .35) ev(b, { t: 'fala', id: s.id, txt: I.frases[Math.floor(r() * I.frases.length)] });
   if (I.truque === 'guardasol' && b.rodada % 2 === 1) { const h = hs[Math.floor(r() * hs.length)], q = []; for (let i = -1; i < 1; i++) for (let j = -1; j < 1; j++) if (!bloqueado(b, h.x + i, h.y + j)) q.push([h.x + i, h.y + j]); b.zonas.push({ t: 'guardasol', q, v: 3 }); ev(b, { t: 'zonanova', id: s.id, z: 'guardasol', q }); }
+  if (I.truque === 'chapeu' && (sombrero(b, r, s) || b.fim)) return;
   // alvo: perto, mas espalha os golpes em vez de massacrar uma pessoa só
   const nota = h => dist(s, h) + (b.visado?.[h.id] || 0) * 2.2 + r() * 1.5; const alvo = hs.slice().sort((a, c) => nota(a) - nota(c))[0]; const A = alcance(b, s.id), ops = [[s.x, s.y, 0], ...Object.keys(A).map(k => [...k.split(',').map(Number), A[k].c])];
   const bom = ops.filter(o => dist({ x: o[0], y: o[1] }, alvo) <= I.alc && visao(b, { x: o[0], y: o[1] }, alvo)); let ir;
@@ -149,7 +168,8 @@ function vez(b, r, s) {
   if (ir[2] > 0) { const cam = caminho(A, ir[0] + ',' + ir[1]); s.x = ir[0]; s.y = ir[1]; ev(b, { t: 'mover', id: s.id, cam }); }
   if (I.truque === 'vigia') for (const h of hs) if (!h.feito.andou && dist(s, h) <= 5 && h.pv > 0 && !b.fim && r() < .6) { ev(b, { t: 'vigia', id: s.id, alvo: h.id }); ferir(b, h, d(r, 4), 'sombra', false, s); break; }
   if (b.fim || alvo.pv <= 0) return; if (dist(s, alvo) <= I.alc && visao(b, s, alvo)) { (b.visado ||= {})[alvo.id] = (b.visado[alvo.id] || 0) + 1; const fraco = s.tipo === 'pombos' && s.pv <= s.pvMax / 2; const R = atacar(b, r, { ...s, prof: 2, mods: s.mods, buffs: s.buffs, conds: s.conds }, alvo, { nome: I.nome, dado: fraco ? '1d4' : I.dado, fixo: I.fixo, alc: I.alc, td: I.td, fx: I.fx, tipo: 'ataque' }, I.acerto);
-    if (R.ok && I.truque === 'rouba' && alvo.pv > 0 && !(alvo.usos.pocao) && r() < .3) { alvo.usos.pocao = 1; ev(b, { t: 'roubo', id: s.id, alvo: alvo.id, o: 'a poção' }); } }
+    if (R.ok && I.truque === 'rouba' && alvo.pv > 0 && !(alvo.usos.pocao) && r() < .3) { alvo.usos.pocao = 1; ev(b, { t: 'roubo', id: s.id, alvo: alvo.id, o: 'a poção' }); }
+    if (R.ok && I.truque === 'chapeu' && alvo.pv > 0) { const p = alvo.poderes.filter(p => p.usos && gasto(alvo, p) > 0).sort(() => r() - .5)[0]; if (p) { alvo.usos[p.id] = (alvo.usos[p.id] || 0) + 1; (s.saque ||= []).push([alvo.id, p.id]); ev(b, { t: 'roubo', id: s.id, alvo: alvo.id, o: p.usos.por === 'item' ? 'a poção' : `um uso de ${p.nome}` }); } } }
 }
 // Aplica o comando e, se todo mundo terminou, já faz a vez dos inimigos. Junta os eventos.
 export function jogar(b, id, cmd, r = Math.random) { aplicar(b, id, cmd, r); let evs = b.ev, n = 0; while (b.todos && !b.fim && n++ < 6) { aplicar(b, id, { c: 'inimigos' }, r); evs = evs.concat(b.ev); } b.ev = evs; return b; }

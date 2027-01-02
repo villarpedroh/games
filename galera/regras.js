@@ -99,7 +99,12 @@ export const INIMIGOS = {
   pombos: { nome: 'Pombos de Praça', pv: 16, ca: 11, desl: 7, mods: { for: -1, des: 2, con: 1, int: -3, sab: 0, car: -2 }, acerto: 4, dado: '1d6', fixo: 1, alc: 1, td: 'fisico', fx: 'penas', resiste: ['fisico'], truque: 'rouba', ia: 'perto', frases: ['PRRRU.', 'PRRRRRU?', 'pru.'] },
   flanelinha: { nome: 'Flanelinha Fantasma', pv: 20, ca: 12, desl: 6, mods: { for: 1, des: 2, con: 1, int: 0, sab: 1, car: 2 }, acerto: 4, dado: '1d6', fixo: 2, alc: 5, td: 'sombra', fx: 'sombra', truque: 'vigia', ia: 'longe', frases: ['Tá bem guardado, chefia!', 'Vinte reais, na moral.', 'Pode deixar que eu olho.'] },
   barraqueiro: { nome: 'Barraqueiro Militante', pv: 30, ca: 13, desl: 5, mods: { for: 3, des: 0, con: 2, int: 0, sab: 1, car: 2 }, acerto: 5, dado: '1d8', fixo: 3, alc: 1, td: 'fisico', fx: 'impacto', truque: 'guardasol', ia: 'perto', frases: ['Essa areia é minha!', 'Consumação mínima: sua alma.', 'Cadeira é à parte!'] },
-  sindico: { nome: 'O Síndico', pv: 44, ca: 13, desl: 4, mods: { for: 3, des: 0, con: 3, int: 2, sab: 2, car: 3 }, acerto: 5, dado: '2d6', fixo: 1, alc: 2, td: 'fisico', fx: 'papel', truque: 'regra', ia: 'perto', chefe: true, frases: ['Está na convenção!', 'Isso vai constar em ata.', 'Multa.'] }
+  sindico: { nome: 'O Síndico', pv: 44, ca: 13, desl: 4, mods: { for: 3, des: 0, con: 3, int: 2, sab: 2, car: 3 }, acerto: 5, dado: '2d6', fixo: 1, alc: 2, td: 'fisico', fx: 'papel', truque: 'regra', ia: 'perto', chefe: true, frases: ['Está na convenção!', 'Isso vai constar em ata.', 'Multa.'] },
+  // El Sombrero, ideia do Cobra: um ser de sombra que entra na sombra de quem aceita o chapéu
+  sombrero: { nome: 'El Sombrero', pv: 46, escala: [.3, .2], ca: 13, desl: 6, mods: { for: 0, des: 3, con: 2, int: 2, sab: 1, car: 4 }, acerto: 5, dado: '1d8', fixo: 2, alc: 5, td: 'sombra', fx: 'sombra', resiste: [], truque: 'chapeu', ia: 'longe', chefe: true, frases: ['Este chapéu esperou a vida inteira por você.', 'Não diga não. Meu coração não aguenta.', 'Leva dois, paga três. É amor, não é desconto.', 'Você… de chapéu… meu Deus.'] },
+  servo1: { nome: 'Servo Sombra', img: 'servo', tam: 1.15, pv: 16, ca: 11, desl: 5, mods: { for: 2, des: 1, con: 1, int: -2, sab: 0, car: 1 }, acerto: 4, dado: '1d8', fixo: 1, alc: 1, td: 'sombra', fx: 'sombra', ia: 'perto', frases: ['Chapéu?', 'Cliente!'] },
+  servo2: { nome: 'Servo Sombra', img: 'servo', tam: .85, pv: 8, ca: 12, desl: 6, mods: { for: 0, des: 2, con: 0, int: -2, sab: 0, car: 1 }, acerto: 4, dado: '1d6', fixo: 0, alc: 1, td: 'sombra', fx: 'sombra', ia: 'perto', frases: ['chapéu?', 'cliente!'] },
+  servo4: { nome: 'Servo Sombra', img: 'servo', tam: .6, pv: 4, ca: 13, desl: 7, mods: { for: -2, des: 3, con: -1, int: -2, sab: 0, car: 1 }, acerto: 4, dado: '1d4', fixo: 0, alc: 1, td: 'sombra', fx: 'sombra', ia: 'perto', frases: ['chapéu!', 'chapéu chapéu!'] }
 };
 export const REGRAS_SINDICO = {
   parado: ['Proibido ficar parado', 'Quem não andar leva multa.'], correr: ['Proibido correr', 'Quem andar mais de 3 quadrados leva multa.'],
@@ -108,9 +113,11 @@ export const REGRAS_SINDICO = {
 export const LUTAS = {
   calcadao: { nome: 'Pombos no calçadão', onde: 'Praia de Copacabana', nivel: 'Fácil', texto: 'Pombos agressivos e um flanelinha fantasma cercam vocês na praia.', mapa: 'calcadao', grupo: ['pombos', 'flanelinha', 'pombos'], mais: ['pombos', 'flanelinha', 'pombos'] },
   barraca: { nome: 'Consumação mínima', onde: 'Praia de Copacabana', nivel: 'Média', texto: 'Um barraqueiro quer cobrar por cada pedaço de areia. Cuidado com os guarda-sóis dele.', mapa: 'calcadao', grupo: ['barraqueiro', 'pombos'], mais: ['flanelinha', 'barraqueiro', 'pombos'] },
-  assembleia: { nome: 'Assembleia extraordinária', onde: 'Um prédio sem saída', nivel: 'Difícil', texto: 'O Síndico cria uma regra nova a cada rodada. Quem desobedecer leva multa.', mapa: 'calcadao', grupo: ['sindico', 'pombos'], mais: ['pombos', 'flanelinha', 'pombos'] }
+  assembleia: { nome: 'Assembleia extraordinária', onde: 'Um prédio sem saída', nivel: 'Difícil', texto: 'O Síndico cria uma regra nova a cada rodada. Quem desobedecer leva multa.', mapa: 'calcadao', grupo: ['sindico', 'pombos'], mais: ['pombos', 'flanelinha', 'pombos'] },
+  chapeus: { nome: 'El Sombrero', onde: 'Praia de Copacabana', nivel: 'Difícil', texto: 'Um vendedor simpático demais distribui chapéus. Quem usa um deles pode perder o controle da própria sombra.', mapa: 'chapeus', grupo: ['sombrero'], mais: [], chefe: true }
 };
-export const MAPAS = { calcadao: { nome: 'Calçadão', w: 8, h: 12, mar: 2, bloq: [[0, 5], [7, 5], [2, 7], [5, 6]], objs: [['palmeira', 0, 5], ['palmeira', 7, 5], ['cocos', 2, 7], ['quiosque', 5, 6]] } };
+export const MAPAS = { calcadao: { nome: 'Calçadão', w: 8, h: 12, mar: 2, bloq: [[0, 5], [7, 5], [2, 7], [5, 6]], objs: [['palmeira', 0, 5], ['palmeira', 7, 5], ['cocos', 2, 7], ['quiosque', 5, 6]] },
+  chapeus: { nome: 'Calçadão', w: 8, h: 12, mar: 2, bloq: [[0, 5], [7, 5], [2, 7], [4, 2]], objs: [['palmeira', 0, 5], ['palmeira', 7, 5], ['cocos', 2, 7], ['carrocinha', 4, 2]] } };
 export function ficha(id, nivel = 1, h = HEROIS[id]) {
   const c = CLASSES[h.classe], r = RACAS[h.raca], p = PROF(nivel), m = c.mods;
   const pericias = {}; for (const k in PERICIAS) pericias[k] = m[PERICIAS[k][1]] + (c.per.includes(k) ? p : 0);

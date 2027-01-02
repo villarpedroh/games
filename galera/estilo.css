@@ -105,3 +105,10 @@ input.cod{width:100%;min-height:64px;border-radius:14px;border:3px solid var(--k
 .dica small,.ls small{display:block;color:var(--ouro);font-size:13.5px;font-weight:600;margin-top:3px}
 .passos{counter-reset:p;margin-top:10px}.passos li{counter-increment:p;position:relative;padding:11px 0 11px 46px;font-size:16px;line-height:1.35}.passos li::before{content:counter(p);position:absolute;left:0;top:11px;width:32px;height:32px;border-radius:50%;background:var(--ouro);color:var(--k);display:grid;place-items:center;font:900 20px/1 Londrina,Impact,sans-serif}.passos b{font-size:17px}
 .volta.meio{display:flex;justify-content:center;width:100%;margin-top:6px;text-decoration:underline;text-underline-offset:4px}
+
+/* El Sombrero */
+.ser.sombrero .fig{height:calc(var(--q)*2)}.ser[class*=servo] .fig{height:calc(var(--q)*1.35*var(--tam,1))}.ser[class*=servo] .fig img{animation:voa 1.5s ease-in-out infinite;animation-delay:var(--d)}.ser[class*=servo] .base{transform:scale(var(--tam,1))}
+.ser.dentro{opacity:0;pointer-events:none;transition:none}.ser.nasce .fig img{animation:nasce .45s cubic-bezier(.2,1.5,.4,1)}@keyframes nasce{from{transform:scale(.1,.02)}}
+.ser .fig .chp{position:absolute;height:38%;width:auto;max-width:none;left:var(--hx,50%);top:-17%;translate:-50% 0;animation:cai .4s cubic-bezier(.3,1.6,.5,1)}@keyframes cai{from{transform:translateY(-120%) rotate(-40deg)}}.ser.villar{--hx:64%}.ser.bueno{--hx:50%}.ser.cobra{--hx:55%}.ser.chuu{--hx:38%}.ser.duda{--hx:30%}.ser.galinha{--hx:52%}
+.ser.possuido .base{background:#1a1440;border-color:#ffe38a;height:64%;animation:sombraM .9s ease-in-out infinite}@keyframes sombraM{50%{transform:scale(1.28,1.12) skewX(8deg)}}.ser.possuido .fig img:first-child{filter:brightness(.62) saturate(.7) drop-shadow(0 0 5px #6b57d8)}
+.obj.carrocinha img{width:230%;left:-65%;top:-130%}
