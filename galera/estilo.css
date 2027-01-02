@@ -112,3 +112,5 @@ input.cod{width:100%;min-height:64px;border-radius:14px;border:3px solid var(--k
 .ser .fig .chp{position:absolute;height:38%;width:auto;max-width:none;left:var(--hx,50%);top:-17%;translate:-50% 0;animation:cai .4s cubic-bezier(.3,1.6,.5,1)}@keyframes cai{from{transform:translateY(-120%) rotate(-40deg)}}.ser.villar{--hx:64%}.ser.bueno{--hx:50%}.ser.cobra{--hx:55%}.ser.chuu{--hx:38%}.ser.duda{--hx:30%}.ser.galinha{--hx:52%}
 .ser.possuido .base{background:#1a1440;border-color:#ffe38a;height:64%;animation:sombraM .9s ease-in-out infinite}@keyframes sombraM{50%{transform:scale(1.28,1.12) skewX(8deg)}}.ser.possuido .fig img:first-child{filter:brightness(.62) saturate(.7) drop-shadow(0 0 5px #6b57d8)}
 .obj.carrocinha img{width:230%;left:-65%;top:-130%}
+
+.cod.senha{font-size:24px;letter-spacing:.01em;text-transform:none}
