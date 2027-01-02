@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gabi e o Grande Shhh</title>
+<meta name="description" content="Uma aventura mágica na neve.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#cdbfdb">
+<meta property="og:title" content="Gabi e o Grande Shhh"><meta property="og:image" content="https://games.pvillar.com/gabi/link.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l4.2 9 9.8 1.200-7.200 6.700 1.900 9.700L16 23.800 7.300 28.600l1.900-9.700L2 12.200 11.800 11z' fill='%23ffc93c' stroke='%23352a5c' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="titan-one.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Titan;src:url(titan-one.woff2) format("woff2");font-display:block}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:#cdbfdb;overflow:hidden;font-family:Titan,"Arial Rounded MT Bold",sans-serif;color:#352a5c}
+main{position:fixed;inset:0;overflow:hidden}
+.chao{position:absolute;inset:auto 0 0;height:0;background:#edf0f8}
+/* the poster always shows its full width; taller screens get more sky above it */
+.cena{position:absolute;left:0;bottom:0;width:100vw;height:56.25vw}
+.cena img{display:block;width:100%;height:100%;-webkit-mask:linear-gradient(transparent,#000 14%);mask:linear-gradient(transparent,#000 14%)}
+.logo{position:absolute;left:3.6vw;bottom:35.3vw;width:42vw;overflow:visible;transform-origin:20% 100%;animation:chega .8s cubic-bezier(.2,1.500,.4,1) both}
+.logo text{font-family:Titan,sans-serif;paint-order:stroke;stroke-linejoin:round}
+.fora{stroke:#352a5c;stroke-width:30;fill:#352a5c}.meio{stroke:#fff;stroke-width:13;fill:#fff}
+.breve{position:absolute;right:max(2.5vw,env(safe-area-inset-right));bottom:max(1.6vw,env(safe-area-inset-bottom));margin:0;font-size:clamp(15px,1.7vw,34px);letter-spacing:.01em}
+.neve i{position:absolute;top:-4vh;border-radius:50%;background:#fff;opacity:.9;animation:cai linear infinite}
+@keyframes cai{to{transform:translate3d(6vw,112vh,0)}}
+@keyframes chega{from{transform:scale(.7) rotate(-5deg);opacity:0}}
+@media(min-aspect-ratio:17/9){.cena{bottom:-2.6vw}.logo{bottom:auto;top:2vw;width:33vw}.breve{display:none}}
+@media(max-aspect-ratio:3/2){.logo{bottom:39vw;width:54vw}}
+@media(max-aspect-ratio:1/1){.chao{height:calc(20vh + 2vw)}.cena{bottom:20vh;width:128vw;height:72vw;left:-14vw}.logo{left:8vw;width:84vw;bottom:calc(20vh + 58vw)}.breve{right:0;left:0;text-align:center;bottom:8vh;font-size:18px}}
+@media(prefers-reduced-motion:reduce){.logo{animation:none}.neve{display:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="chao"></div>
+<div class="cena"><img src="poster-2720.webp" srcset="poster-1400.webp 1400w,poster-2720.webp 2720w" sizes="(max-aspect-ratio:1/1) 128vw,100vw" width="2720" height="1530" alt="Gabi, de roupão mágico cheio de estrelas, canta na neve com a família e as criaturas da montanha. Atrás deles, uma nuvem gigante faz sinal de silêncio."></div>
+<div class="neve" aria-hidden="true"></div>
+<svg class="logo" viewBox="0 0 720 330" role="img" aria-label="Gabi e o Grande Shhh">
+<defs><g id="t"><text x="14" y="150" font-size="176" transform="rotate(-3 200 120)">Gabi</text><text x="452" y="92" font-size="60" transform="rotate(-3 540 80)">e o</text><text x="446" y="152" font-size="66" transform="rotate(-3 540 140)">Grande</text>
+<g id="s"><text x="66" y="308" font-size="176">S</text><text x="188" y="308" font-size="150">h</text><text x="300" y="308" font-size="120">h</text><text x="392" y="308" font-size="92">h</text></g></g></defs>
+<use href="#t" class="fora"/><use href="#t" class="meio"/>
+<g stroke="none"><text x="14" y="150" font-size="176" transform="rotate(-3 200 120)" fill="#f0258c">Gabi</text><g fill="#352a5c"><text x="452" y="92" font-size="60" transform="rotate(-3 540 80)">e o</text><text x="446" y="152" font-size="66" transform="rotate(-3 540 140)">Grande</text></g>
+<g fill="#8f86ad"><text x="66" y="308" font-size="176">S</text><text x="188" y="308" font-size="150">h</text><text x="300" y="308" font-size="120">h</text><text x="392" y="308" font-size="92">h</text></g></g>
+<path transform="translate(178 92) scale(.62)" d="M560 196l17 36 39 5-29 27 8 39-35-19-35 19 8-39-29-27 39-5z" fill="#ffc93c" stroke="#352a5c" stroke-width="8" stroke-linejoin="round"/>
+</svg>
+<p class="breve">A aventura começa em breve</p>
+</main>
+<script>
+const n=document.querySelector('.neve');
+for(let i=0;i<26;i++){const f=document.createElement('i'),s=.25+Math.random()*.55;f.style.cssText=`left:${Math.random()*104-6}vw;width:${s}vw;height:${s}vw;animation-duration:${11+Math.random()*12}s;animation-delay:-${Math.random()*20}s`;n.append(f)}
+</script>
+</body>
+</html>
